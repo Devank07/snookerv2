@@ -1,0 +1,158 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "ballr": {
+      "orgs": {
+        "$org": {
+          ".read": true,
+          ".write": "auth != null && auth.token.email != null && $org.matches(/^[a-z0-9][a-z0-9-]{1,39}$/) && (!data.exists() ? newData.child('owner').val() === auth.uid : data.child('owner').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['owner', 'name'])"
+        }
+      }
+    },
+    "orgs": {
+      "$org": {
+        ".read": "auth != null && root.child('orgs').child($org).child('admins').child(auth.uid).val() === true",
+        ".write": "auth != null && root.child('orgs').child($org).child('admins').child(auth.uid).val() === true",
+        "matches": {
+          ".read": true,
+          "$table": {
+            ".write": "auth != null && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()"
+          }
+        },
+        "match_registry": {
+          ".read": true,
+          "$mid": {
+            ".write": "auth != null && newData.exists() && newData.child('tableKey').isString() && (!data.exists() || data.child('tableKey').val() === newData.child('tableKey').val()) && root.child('orgs').child($org).child('secret/pins').child(newData.child('tableKey').val()).exists() && root.child('orgs').child($org).child('refPass').child(newData.child('tableKey').val()).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child(newData.child('tableKey').val()).val()"
+          }
+        },
+        "meta": {
+          ".read": true,
+          "matchCounter": {
+            ".write": "auth != null && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+          }
+        },
+        "design": {
+          ".read": true
+        },
+        "tournaments": {
+          ".read": true
+        },
+        "tournament": {
+          ".read": true
+        },
+        "live": {
+          ".read": true
+        },
+        "match_history": {
+          ".read": true
+        },
+        "stats_overlay": {
+          ".read": true
+        },
+        "intro_config": {
+          ".read": true
+        },
+        "intro_countdown": {
+          ".read": true,
+          ".write": "newData.child('running').val() === false"
+        },
+        "admins": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && auth.token.email != null && !root.child('orgs').child($org).child('admins').exists() && root.child('ballr').child('orgs').child($org).child('owner').val() === auth.uid && newData.val() === true"
+          }
+        },
+        "refPass": {
+          "$table": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('pin').isString() && newData.child('pin').val().length <= 12 && newData.child('at').val() === now && (((!data.exists() || data.child('at').val() < now - 600000) && newData.child('n').val() === 1) || (data.exists() && data.child('at').val() >= now - 600000 && data.child('at').val() < now - 1500 && newData.child('n').val() === data.child('n').val() + 1 && newData.child('n').val() <= 10))))"
+            }
+          }
+        },
+        "refSeen": {
+          "$table": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && newData.val() === now && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()"
+            }
+          }
+        },
+        "seen": {
+          "$table": {
+            "$kind": {
+              ".write": "($kind === 'obs' || $kind === 'board') && newData.val() === now"
+            }
+          }
+        },
+        "secret": {
+          "pins": {
+            "$table": {
+              ".read": "auth != null && root.child('orgs').child($org).child('secret/boardKeys').child($table).exists() && root.child('orgs').child($org).child('boardPass').child($table).child(auth.uid).val() === root.child('orgs').child($org).child('secret/boardKeys').child($table).val()"
+            }
+          }
+        },
+        "boardPass": {
+          "$table": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (newData.isString() && newData.val().length >= 16 && newData.val() === root.child('orgs').child($org).child('secret/boardKeys').child($table).val()))"
+            }
+          }
+        },
+        "settings": {
+          ".read": true
+        },
+        "breaks": {
+          ".read": true,
+          "$table": {
+            "$id": {
+              ".write": "auth != null && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()"
+            }
+          }
+        },
+        "refBat": {
+          "$table": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()"
+            }
+          }
+        },
+        "results": {
+          ".read": true,
+          "$mid": {
+            ".write": "auth != null && $mid.length < 40 && ((newData.exists() && newData.child('table').isString() && newData.child('w').isNumber() && (!data.exists() || data.child('table').val() === newData.child('table').val()) && root.child('orgs').child($org).child('secret/pins').child(newData.child('table').val()).exists() && root.child('orgs').child($org).child('refPass').child(newData.child('table').val()).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child(newData.child('table').val()).val()) || (!newData.exists() && data.exists() && root.child('orgs').child($org).child('secret/pins').child(data.child('table').val()).exists() && root.child('orgs').child($org).child('refPass').child(data.child('table').val()).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child(data.child('table').val()).val()))"
+          }
+        },
+        "presence": {
+          ".read": true,
+          "$page": {
+            "$id": {
+              ".write": "$page.length < 20 && $id.length < 40 && (!newData.exists() || (newData.child('at').val() === now && newData.child('p').isString() && newData.child('p').val().length < 100))"
+            }
+          }
+        },
+        "stats": {
+          "$page": {
+            "days": {
+              "$day": {
+                "$vid": {
+                  ".write": "$page.length < 20 && $day.length === 10 && $vid.length < 40 && !data.exists() && newData.val() === true"
+                }
+              }
+            },
+            "views": {
+              "$day": {
+                ".write": "$page.length < 20 && $day.length === 10 && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+              }
+            },
+            "total": {
+              ".write": "$page.length < 20 && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+            }
+          }
+        }
+      }
+    }
+  }
+}
