@@ -454,12 +454,12 @@ function cleanOf(h){
   if(UNALIAS[p[0]]) return UNALIAS[p[0]];
   return h || 'live';
 }
-function go(h){ PATH = CLEAN ? cleanOf(h) : String(h).replace(/^#/, ''); if(CLEAN){ history.pushState(null, '', APPBASE + PATH); window.scrollTo(0, 0); render(); try { window.dispatchEvent(new Event('upbsa-nav')); } catch(e){} } else location.hash = '#' + PATH; }
+function go(h){ PATH = CLEAN ? cleanOf(h) : String(h).replace(/^#/, ''); if(CLEAN){ history.pushState(null, '', window.BALLR ? BALLR.url(APPBASE + PATH) : APPBASE + PATH); window.scrollTo(0, 0); render(); try { window.dispatchEvent(new Event('upbsa-nav')); } catch(e){} } else location.hash = '#' + PATH; }
 window.addEventListener('hashchange', function(){ var h = location.hash.replace(/^#\/?/, ''); if(!h) return; PATH = h; window.scrollTo(0, 0); render(); });
 window.addEventListener('popstate', function(){ if(!CLEAN) return; var rel = location.pathname.slice(APPBASE.length); if(rel && !/\.html$/.test(rel)){ PATH = rel; render(); } });
 /* links inside the page: same-page navigation, clean addresses on hover / copy / new tab */
 function cleanLinks(root){ if(!CLEAN || !Object.keys(T).length) return;
-  root.querySelectorAll('a[href^="#"]').forEach(function(a){ var h = a.getAttribute('href'); if(h.length > 1){ a.setAttribute('href', APPBASE + cleanOf(h)); a.dataset.go = h; } }); }
+  root.querySelectorAll('a[href^="#"]').forEach(function(a){ var h = a.getAttribute('href'); if(h.length > 1){ var u = APPBASE + cleanOf(h); a.setAttribute('href', window.BALLR ? BALLR.url(u) : u); a.dataset.go = h; } }); }
 document.addEventListener('click', function(e){
   var a = e.target.closest('a[data-go], a[href^="#"]'); if(!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button || a.target === '_blank') return;
   var h = a.dataset.go || a.getAttribute('href'); if(!h || h === '#') return;
@@ -1008,7 +1008,7 @@ function draw(){
   PEOPLE = null; CUR = null;
   var html = r.page === 'events' ? pageEvents() : r.page === 'results' ? pageResults() : r.page === 'e' ? pageEvent(r) : r.page === 'players' ? pagePlayers() : r.page === 'p' ? pageProfile(r.name) : r.page === 'hall' ? pageHall() : pageLive();
   g('view').innerHTML = html; cleanLinks(document);
-  if(CLEAN && Object.keys(T).length){ var want = APPBASE + cleanOf(PATH); if(PATH !== cleanOf(PATH) || location.pathname + location.search + location.hash !== want){ PATH = cleanOf(PATH); history.replaceState(null, '', want); } }
+  if(CLEAN && Object.keys(T).length){ var want = APPBASE + cleanOf(PATH); if(window.BALLR && BALLR.org) want += '?org=' + encodeURIComponent(BALLR.org); if(PATH !== cleanOf(PATH) || location.pathname + location.search + location.hash !== want){ PATH = cleanOf(PATH); history.replaceState(null, '', want); } }
   if(r.page === 'e' && r.st != null && T[r.tid]) stageSel[r.ck] = +r.st;
   var f0 = g('find'); if(f0) f0.addEventListener('input', function(){ jumpTo = 'find'; });
   var f = g('find'); if(f){ f.oninput = function(){ find = f.value.trim().toLowerCase(); draw(); }; if(active){ f.focus(); try { f.setSelectionRange(pos, pos); } catch(e){} } }

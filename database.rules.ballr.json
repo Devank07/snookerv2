@@ -3,6 +3,23 @@
     ".read": false,
     ".write": false,
     "ballr": {
+      "admins": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": false
+        }
+      },
+      "brand": {
+        ".read": true,
+        ".write": "auth != null && root.child('ballr').child('admins').child(auth.uid).val() === true"
+      },
+      "plans": {
+        "$org": {
+          ".read": true,
+          ".write": "auth != null && root.child('ballr').child('admins').child(auth.uid).val() === true",
+          ".validate": "newData.hasChildren(['plan', 'until']) && newData.child('until').isNumber()"
+        }
+      },
       "orgs": {
         "$org": {
           ".read": true,
@@ -14,23 +31,23 @@
     "orgs": {
       "$org": {
         ".read": "auth != null && root.child('orgs').child($org).child('admins').child(auth.uid).val() === true",
-        ".write": "auth != null && root.child('orgs').child($org).child('admins').child(auth.uid).val() === true",
+        ".write": "(auth != null && root.child('orgs').child($org).child('admins').child(auth.uid).val() === true) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)",
         "matches": {
           ".read": true,
           "$table": {
-            ".write": "auth != null && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()"
+            ".write": "(auth != null && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
           }
         },
         "match_registry": {
           ".read": true,
           "$mid": {
-            ".write": "auth != null && newData.exists() && newData.child('tableKey').isString() && (!data.exists() || data.child('tableKey').val() === newData.child('tableKey').val()) && root.child('orgs').child($org).child('secret/pins').child(newData.child('tableKey').val()).exists() && root.child('orgs').child($org).child('refPass').child(newData.child('tableKey').val()).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child(newData.child('tableKey').val()).val()"
+            ".write": "(auth != null && newData.exists() && newData.child('tableKey').isString() && (!data.exists() || data.child('tableKey').val() === newData.child('tableKey').val()) && root.child('orgs').child($org).child('secret/pins').child(newData.child('tableKey').val()).exists() && root.child('orgs').child($org).child('refPass').child(newData.child('tableKey').val()).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child(newData.child('tableKey').val()).val()) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
           }
         },
         "meta": {
           ".read": true,
           "matchCounter": {
-            ".write": "auth != null && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+            ".write": "(auth != null && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
           }
         },
         "design": {
@@ -56,33 +73,33 @@
         },
         "intro_countdown": {
           ".read": true,
-          ".write": "newData.child('running').val() === false"
+          ".write": "(newData.child('running').val() === false) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
         },
         "admins": {
           "$uid": {
             ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid && auth.token.email != null && !root.child('orgs').child($org).child('admins').exists() && root.child('ballr').child('orgs').child($org).child('owner').val() === auth.uid && newData.val() === true"
+            ".write": "(auth != null && auth.uid === $uid && auth.token.email != null && !root.child('orgs').child($org).child('admins').exists() && root.child('ballr').child('orgs').child($org).child('owner').val() === auth.uid && newData.val() === true) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
           }
         },
         "refPass": {
           "$table": {
             "$uid": {
               ".read": "auth != null && auth.uid === $uid",
-              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('pin').isString() && newData.child('pin').val().length <= 12 && newData.child('at').val() === now && (((!data.exists() || data.child('at').val() < now - 600000) && newData.child('n').val() === 1) || (data.exists() && data.child('at').val() >= now - 600000 && data.child('at').val() < now - 1500 && newData.child('n').val() === data.child('n').val() + 1 && newData.child('n').val() <= 10))))"
+              ".write": "(auth != null && auth.uid === $uid && (!newData.exists() || (newData.child('pin').isString() && newData.child('pin').val().length <= 12 && newData.child('at').val() === now && (((!data.exists() || data.child('at').val() < now - 600000) && newData.child('n').val() === 1) || (data.exists() && data.child('at').val() >= now - 600000 && data.child('at').val() < now - 1500 && newData.child('n').val() === data.child('n').val() + 1 && newData.child('n').val() <= 10))))) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
             }
           }
         },
         "refSeen": {
           "$table": {
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && newData.val() === now && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()"
+              ".write": "(auth != null && auth.uid === $uid && newData.val() === now && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
             }
           }
         },
         "seen": {
           "$table": {
             "$kind": {
-              ".write": "($kind === 'obs' || $kind === 'board') && newData.val() === now"
+              ".write": "(($kind === 'obs' || $kind === 'board') && newData.val() === now) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
             }
           }
         },
@@ -97,7 +114,7 @@
           "$table": {
             "$uid": {
               ".read": "auth != null && auth.uid === $uid",
-              ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (newData.isString() && newData.val().length >= 16 && newData.val() === root.child('orgs').child($org).child('secret/boardKeys').child($table).val()))"
+              ".write": "(auth != null && auth.uid === $uid && (!newData.exists() || (newData.isString() && newData.val().length >= 16 && newData.val() === root.child('orgs').child($org).child('secret/boardKeys').child($table).val()))) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
             }
           }
         },
@@ -108,28 +125,28 @@
           ".read": true,
           "$table": {
             "$id": {
-              ".write": "auth != null && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()"
+              ".write": "(auth != null && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
             }
           }
         },
         "refBat": {
           "$table": {
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()"
+              ".write": "(auth != null && auth.uid === $uid && root.child('orgs').child($org).child('secret/pins').child($table).exists() && root.child('orgs').child($org).child('refPass').child($table).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child($table).val()) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
             }
           }
         },
         "results": {
           ".read": true,
           "$mid": {
-            ".write": "auth != null && $mid.length < 40 && ((newData.exists() && newData.child('table').isString() && newData.child('w').isNumber() && (!data.exists() || data.child('table').val() === newData.child('table').val()) && root.child('orgs').child($org).child('secret/pins').child(newData.child('table').val()).exists() && root.child('orgs').child($org).child('refPass').child(newData.child('table').val()).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child(newData.child('table').val()).val()) || (!newData.exists() && data.exists() && root.child('orgs').child($org).child('secret/pins').child(data.child('table').val()).exists() && root.child('orgs').child($org).child('refPass').child(data.child('table').val()).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child(data.child('table').val()).val()))"
+            ".write": "(auth != null && $mid.length < 40 && ((newData.exists() && newData.child('table').isString() && newData.child('w').isNumber() && (!data.exists() || data.child('table').val() === newData.child('table').val()) && root.child('orgs').child($org).child('secret/pins').child(newData.child('table').val()).exists() && root.child('orgs').child($org).child('refPass').child(newData.child('table').val()).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child(newData.child('table').val()).val()) || (!newData.exists() && data.exists() && root.child('orgs').child($org).child('secret/pins').child(data.child('table').val()).exists() && root.child('orgs').child($org).child('refPass').child(data.child('table').val()).child(auth.uid).child('pin').val() === root.child('orgs').child($org).child('secret/pins').child(data.child('table').val()).val()))) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
           }
         },
         "presence": {
           ".read": true,
           "$page": {
             "$id": {
-              ".write": "$page.length < 20 && $id.length < 40 && (!newData.exists() || (newData.child('at').val() === now && newData.child('p').isString() && newData.child('p').val().length < 100))"
+              ".write": "($page.length < 20 && $id.length < 40 && (!newData.exists() || (newData.child('at').val() === now && newData.child('p').isString() && newData.child('p').val().length < 100))) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
             }
           }
         },
@@ -138,17 +155,17 @@
             "days": {
               "$day": {
                 "$vid": {
-                  ".write": "$page.length < 20 && $day.length === 10 && $vid.length < 40 && !data.exists() && newData.val() === true"
+                  ".write": "($page.length < 20 && $day.length === 10 && $vid.length < 40 && !data.exists() && newData.val() === true) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
                 }
               }
             },
             "views": {
               "$day": {
-                ".write": "$page.length < 20 && $day.length === 10 && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+                ".write": "($page.length < 20 && $day.length === 10 && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
               }
             },
             "total": {
-              ".write": "$page.length < 20 && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+              ".write": "($page.length < 20 && newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))) && (root.child('ballr').child('plans').child($org).child('until').val() > now || root.child('ballr').child('admins').child(auth.uid).val() === true)"
             }
           }
         }

@@ -790,7 +790,7 @@ function freezeSlugs(){ if(frozen || !UA.ready) return; var m = BK.eventSlugs(T)
   Object.keys(m).forEach(function(id){ if(!T[id].slug) up['tournaments/' + id + '/slug'] = m[id]; });
   frozen = true; if(Object.keys(up).length) db.ref().update(up).catch(function(){ frozen = false; }); }
 document.addEventListener('ua-ready', function(){ freezeSlugs(); });
-function pubUrl(tid, ck, view){ return new URL(BK.eventPath(T, tid, ck, view), location.href).href; }
+function pubUrl(tid, ck, view){ var u = new URL(BK.eventPath(T, tid, ck, view), location.href).href; return window.BALLR ? BALLR.url(u) : u; }
 db.ref('matches').on('value', function(s){ M = s.val() || {}; render(); });
 db.ref('match_registry').on('value', function(s){ REG = s.val() || {}; render(); });
 db.ref('players').on('value', function(s){ PL = s.val() || {}; });

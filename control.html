@@ -278,7 +278,7 @@ function boardKey(k){
   var key = btoa(String.fromCharCode.apply(null, a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return db.ref('secret/boardKeys/' + k).set(key).then(function(){ BOARDKEYS[k] = key; return key; });
 }
-function boardUrl(n, key){ return location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '') + 'scoreboard.html?table=' + n + '#key=' + key; }
+function boardUrl(n, key){ var u = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '') + 'scoreboard.html?table=' + n + '#key=' + key; return window.BALLR ? BALLR.url(u) : u; }
 
 function tables(){
   var set = {}; UPT.list().forEach(function(n){ set[n] = 1; });
@@ -416,7 +416,7 @@ document.addEventListener('click', function(e){
   if(!e.target.closest('#obs-pop')){ var op = g('obs-pop'); if(op) op.remove(); }
   var b = e.target.closest('[data-copy]'); if(!b) return;
   var opp = g('obs-pop'); if(opp) opp.remove();
-  var url = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '') + b.dataset.copy;
+  var url = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '') + b.dataset.copy; if(window.BALLR) url = BALLR.url(url);
   try { navigator.clipboard.writeText(url); toast('OBS link copied'); } catch(er){ prompt('OBS link', url); }
 });
 

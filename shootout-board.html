@@ -9,6 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="tenant.js?v=20261201"></script>
+<script src="ballr-mark.js?v=20261202"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="upbsa-auth.js?v=20261028c" data-mode="board"></script>
 <script src="qrcode.js?v=20261028c"></script>
@@ -165,6 +166,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#050805;color:#fff;f
 #wait span{font-family:var(--cond);font-weight:700;font-size:min(3vh,2vw);letter-spacing:.3em;color:rgba(255,255,255,.4);}
 
 #snd{z-index:45;flex-shrink:0;font-family:var(--cond);font-weight:800;font-size:min(2vh,1.3vw);letter-spacing:.15em;padding:.8vh 1.2vw;border-radius:30px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.6);color:rgba(255,255,255,.7);cursor:pointer;}
+.ballr-slot{flex-shrink:0;font-family:var(--cond);font-weight:700;font-size:min(1.9vh,1.2vw);letter-spacing:.08em;color:rgba(255,255,255,.75);white-space:nowrap;}
+.ballr-slot:empty{display:none;}
 </style>
 </head>
 <body>
@@ -176,6 +179,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#050805;color:#fff;f
     <div class="sotag">SHOOT OUT</div>
     <div class="btitle" id="b-title">–</div>
     <button id="snd" onclick="enableSound()">🔊 TAP FOR SOUND</button>
+    <span class="ballr-slot" data-ballr-slot></span>
     <div class="bclock" id="b-clock"></div>
   </div>
 

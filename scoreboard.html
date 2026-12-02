@@ -11,6 +11,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="tenant.js?v=20261201"></script>
+<script src="ballr-mark.js?v=20261202"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="upbsa-auth.js?v=20261028c" data-mode="board"></script>
 <script src="qrcode.js?v=20261028c"></script>
@@ -306,6 +307,8 @@ body{color:#fff;font-family:'Barlow',sans-serif;display:flex;flex-direction:colu
 .tile-bar{background:linear-gradient(180deg,#1a6a1a,#0e4a0e);border-top:2px solid #2a8a2a;padding:5px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
 .tb-pts{font-family:'Bebas Neue',cursive;font-size:min(6vh,3.6vw);color:#fff;}
 .tb-mid{font-size:clamp(.7rem,2vh,1.4rem);color:rgba(255,255,255,.65);text-align:center;letter-spacing:1px;}
+.watermark .ballr-mark,.ov-logo .ballr-mark{font:600 clamp(12px,1vw,19px)/1 Inter,system-ui,sans-serif!important;letter-spacing:.03em!important;color:rgba(233,238,242,.72)!important;text-transform:none;}
+.watermark .ballr-mark b,.ov-logo .ballr-mark b{font-weight:700!important;}
 </style>
 
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@300;400;600;700;900&display=swap" rel="stylesheet">
@@ -320,7 +323,7 @@ body{color:#fff;font-family:'Barlow',sans-serif;display:flex;flex-direction:colu
 <!-- ══ OVERVIEW ══ -->
 <div id="ov">
   <div class="ov-hdr">
-    <div class="ov-logo">UPBSA.TV</div>
+    <div class="ov-logo" data-ballr-slot>UPBSA.TV</div>
     <div class="ov-live">LIVE</div>
     <div class="ov-clk" id="ov-clk"></div>
   </div>
@@ -442,7 +445,7 @@ body{color:#fff;font-family:'Barlow',sans-serif;display:flex;flex-direction:colu
         <div class="rdots" id="rdots"></div>
         <div class="rlbl" id="rlbl">15 reds remaining</div>
       </div>
-      <div class="watermark">UPBSA.TV</div>
+      <div class="watermark" data-ballr-slot>UPBSA.TV</div>
       <div class="clrs">
         <div class="cb c-y"></div><div class="cb c-g"></div><div class="cb c-br"></div>
         <div class="cb c-bl"></div><div class="cb c-pk"></div><div class="cb c-bk"></div>

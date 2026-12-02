@@ -36,10 +36,31 @@
   Object.getOwnPropertyNames(orig).forEach(function (k) { if (!(k in replaced) || k === 'prototype') try { replaced[k] = orig[k]; } catch (e) { } });
   firebase.database = replaced;
 
-  w.BALLR = {
-    org: ORG,
-    path: scoped,
-    /* a link to another Ballr page that keeps the organisation (for phones that have never opened it) */
-    link: function (href) { if (!ORG) return href; var u = new URL(href, location.href); u.searchParams.set('org', ORG); return u.pathname.split('/').pop() + u.search + u.hash; }
-  };
+  /* add ?org=<name> to a link to another Ballr page, so a phone, OBS screen or viewer that has never
+     opened Ballr lands in the right organisation */
+  function url(href) {
+    if (!ORG || !href) return href;
+    var h = String(href);
+    if (/^(#|mailto:|tel:|javascript:|data:|blob:)/i.test(h)) return h;
+    try { var u = new URL(h, location.href); if (u.origin !== location.origin || u.searchParams.has('org')) return h; } catch (e) { return h; }
+    var i = h.indexOf('#'), hash = i >= 0 ? h.slice(i) : '', rest = i >= 0 ? h.slice(0, i) : h;
+    return rest + (rest.indexOf('?') >= 0 ? '&' : '?') + 'org=' + encodeURIComponent(ORG) + hash;
+  }
+  /* every page link on screen carries the organisation, including ones drawn later */
+  function fix(a) {
+    var h = a.getAttribute('href'); if (!h || h.charAt(0) === '#' || /[?&]org=/.test(h)) return;
+    var n = url(h); if (n !== h) a.setAttribute('href', n);
+  }
+  function sweep(root) { if (!ORG || !root || !root.querySelectorAll) return; if (root.tagName === 'A') fix(root); root.querySelectorAll('a[href]').forEach(fix); }
+  if (ORG) {
+    var start = function () {
+      sweep(document);
+      new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'attributes') fix(m.target); else m.addedNodes.forEach(sweep); }); })
+        .observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    var wo = w.open; w.open = function (u) { var a = [].slice.call(arguments); if (typeof u === 'string') a[0] = url(u); return wo.apply(w, a); };
+  }
+
+  w.BALLR = { org: ORG, path: scoped, url: url };
 })(window);

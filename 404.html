@@ -9,7 +9,7 @@
    so GitHub Pages shows this page for them. Hand the address to the live page, which shows it as it was. */
 (function () {
   var p = location.pathname, m = p.match(/^(.*?\/)(event|player|people|live|events|results|hall-of-fame)(\/.*)?$/);
-  if (m) location.replace(m[1] + 'bracket.html?r=' + encodeURIComponent((m[2] + (m[3] || '')).replace(/\/+$/, '')) + location.hash);
+  if (m) location.replace(m[1] + 'bracket.html?r=' + encodeURIComponent((m[2] + (m[3] || '')).replace(/\/+$/, '')) + location.search.replace(/^\?/, '&') + location.hash);
 })();
 </script>
 <style>

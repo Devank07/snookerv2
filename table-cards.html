@@ -80,7 +80,7 @@ var BASE = location.href.replace(/[#?].*$/, '').replace(/[^\/]*$/, '');
 var pins = {}, picked = {};
 function g(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-function link(n, pin){ return BASE + 'go.html?t=' + n + '#pin=' + pin; }
+function link(n, pin){ var u = BASE + 'go.html?t=' + n + '#pin=' + pin; return window.BALLR ? BALLR.url(u) : u; }
 function qrSvg(text){ var q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
 try { g('ev').value = localStorage.getItem('upbsa_card_event') || ''; g('showpin').checked = localStorage.getItem('upbsa_card_pin') !== '0'; } catch(e){}
 function tables(){ return Object.keys(pins).map(function(k){ return parseInt(k.replace('table-',''),10); }).filter(function(n){ return n>0 && n<=UPT.count; }).sort(function(a,b){return a-b;}); }
