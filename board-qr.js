@@ -32,6 +32,9 @@
     '#bq .pin{margin-top:1.2vh;display:flex;align-items:baseline;gap:1vw;font:700 clamp(14px,1.5vw,30px) "Barlow Condensed",sans-serif;letter-spacing:.1em;color:rgba(232,244,224,.7);}' +
     '#bq .pin b{font:400 clamp(34px,5vw,100px)/1 "Bebas Neue",sans-serif;letter-spacing:.18em;color:#fff;}' +
     '@media (max-aspect-ratio:1/1){#bq{flex-direction:column;gap:4vh;text-align:center;}#bq .l{max-width:none;}#bq .st{justify-content:center;}#bq .qr{width:min(70vw,44vh);height:min(70vw,44vh);}}';
+  /* during a match the PIN stays in a small corner tag, so a new referee can join the table */
+  css += '#bqpin{position:fixed;left:1.4vw;bottom:1.6vh;z-index:140;display:none;align-items:center;gap:.8vw;padding:.7vh 1vw;border-radius:1vh;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.72);font:700 clamp(11px,1.05vw,22px) "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;}' +
+    '#bqpin.inl{position:static;padding:.3vh .7vw;border-radius:.6vh;background:rgba(0,0,0,.35);font-size:clamp(10px,1.05vh,16px);}#bqpin.inl b{font-size:clamp(14px,2.2vh,30px);}#bqpin.on{display:flex;}#bqpin b{color:#fff;font:400 clamp(16px,1.7vw,34px)/1 "Bebas Neue",sans-serif;letter-spacing:.16em;}';
   var st = d.createElement('style'); st.textContent = css; (d.head || d.documentElement).appendChild(st);
 
   var el = d.createElement('div'); el.id = 'bq';
@@ -57,14 +60,19 @@
     el.innerHTML = h;
     try { d.getElementById('bq-qr').innerHTML = qrSvg(link); lastQR = link; } catch (e) { }
   }
+  var tag = d.createElement('div'); tag.id = 'bqpin';
+  function paintTag(live) { if (pin && live && !shown) { tag.innerHTML = (tag.classList.contains('inl') ? 'Referee PIN' : 'Table ' + esc(T) + ' · Referee PIN') + ' <b>' + esc(pin) + '</b>'; tag.classList.add('on'); } else tag.classList.remove('on'); }
   function update() {
     var live = match && match.player1 && match.status !== 'finished';
     var want = !live && (!match || !match.player1 || (finishedSeen && Date.now() - finishedSeen >= AFTER_FINISH));
     if (want && !shown) { paint(); el.classList.add('on'); shown = true; }
     else if (!want && shown) { el.classList.remove('on'); shown = false; }
+    paintTag(live);
   }
   function start() {
     d.body.appendChild(el);
+    var clk = d.getElementById('b-clock'), slot = d.querySelector('.b-right') || (clk && clk.parentNode && clk.parentNode.classList.contains('ban') ? clk.parentNode : null);   /* the board's top bar */
+    if (slot) { tag.className = 'inl'; slot.insertBefore(tag, clk && clk.parentNode === slot ? clk : null); } else d.body.appendChild(tag);
     firebase.database().ref('matches/table-' + T).on('value', function (s) {
       var m = s.val(), wasDone = match && match.status === 'finished';
       match = m;

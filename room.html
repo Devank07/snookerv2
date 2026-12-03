@@ -126,7 +126,7 @@ body{min-height:100vh;}
 /* start-a-match sheet */
 .sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;padding:16px;}
 .sheet[hidden]{display:none;}
-.sh-box{width:min(560px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--b-card);border-radius:22px;box-shadow:var(--b-sh-lg);overflow:hidden;}
+.sh-box{width:min(620px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--b-card);border-radius:22px;box-shadow:var(--b-sh-lg);overflow:hidden;}
 .sh-hd{display:flex;align-items:center;gap:12px;padding:18px 20px 12px;}
 .sh-hd h2{margin:0;font-size:20px;flex:1;}
 .sh-hd button{border:0;background:var(--b-sunk);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--b-dim);}
@@ -142,6 +142,16 @@ body{min-height:100vh;}
 .tchips button.on{background:var(--volt);border-color:var(--volt);color:#fff;}
 .tchips button.busy{color:var(--b-faint);}
 .sh-lbl{margin:8px 0 6px;font:600 13px var(--b-font);color:var(--b-dim);}
+.sh-scroll{max-height:178px;overflow:auto;margin-bottom:4px;}
+.sh-or{margin:10px 0 2px;text-align:center;color:var(--b-faint);font:600 12px var(--b-font);letter-spacing:.06em;text-transform:uppercase;}
+.seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--b-sunk);margin-bottom:4px;}
+.seg button{flex:1;height:36px;border:0;border-radius:9px;background:none;font:600 14px var(--b-font);color:var(--b-dim);cursor:pointer;}
+.seg button.on{background:var(--b-card);color:var(--b-text);box-shadow:0 1px 3px rgba(0,0,0,.12);}
+.f2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;}
+.f2 .b-input{height:44px;margin-bottom:8px;}
+.f3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+select.b-input{appearance:auto;height:44px;}
+.pinchip{display:inline-flex;align-items:center;gap:5px;font:700 12.5px var(--b-font);letter-spacing:.08em;}
 .sh-ft{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:14px 20px 18px;border-top:1px solid var(--b-line);}
 .sh-ft .note{flex:1;color:var(--b-faint);font-size:13px;}
 .li .go{height:28px;padding:0 11px;border-radius:980px;border:1px solid var(--b-line2);background:none;font:600 12.5px var(--b-font);cursor:pointer;color:var(--b-text);}
@@ -171,9 +181,21 @@ body{min-height:100vh;}
   </main>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="sh-box">
   <div class="sh-hd"><h2 id="sh-t">Start a match</h2><button type="button" id="sh-x" aria-label="Close">×</button></div>
-  <div class="sh-body"><input class="b-input" id="sh-q" placeholder="Find a player or round" aria-label="Find a match"><div id="sh-list"></div>
-    <div class="sh-lbl">Table</div><div class="tchips" id="sh-tables"></div></div>
-  <div class="sh-ft"><span class="note" id="sh-note">Pick a match and a table</span><button class="b-btn b-btn-quiet" type="button" id="sh-cancel">Cancel</button><button class="b-btn b-btn-primary" type="button" id="sh-go" disabled>Start match</button></div>
+  <div class="sh-body">
+    <div id="sh-sched"><div class="sh-lbl">Waiting to be played <span id="sh-sched-n"></span></div><input class="b-input" id="sh-q" placeholder="Find a scheduled match" aria-label="Find a scheduled match"><div id="sh-list" class="sh-scroll"></div><div class="sh-or">or enter a new match</div></div>
+    <div class="sh-lbl">Sport</div>
+    <div class="seg" id="f-sport"><button type="button" data-v="snooker">Snooker</button><button type="button" data-v="billiards">Billiards</button><button type="button" data-v="shootout">Shoot Out</button></div>
+    <div class="sh-lbl">Players</div>
+    <div class="f2"><input class="b-input" id="f-p1" placeholder="Player 1 name" list="f-names" autocomplete="off"><input class="b-input" id="f-s1" placeholder="State or city"></div>
+    <div class="f2"><input class="b-input" id="f-p2" placeholder="Player 2 name" list="f-names" autocomplete="off"><input class="b-input" id="f-s2" placeholder="State or city"></div>
+    <datalist id="f-names"></datalist>
+    <div class="f2"><div><div class="sh-lbl">Event</div><input class="b-input" id="f-ev" placeholder="Event name" list="f-evs"><datalist id="f-evs"></datalist></div><div><div class="sh-lbl">Round</div><input class="b-input" id="f-rd" placeholder="e.g. Quarter Final"></div></div>
+    <div id="f-opts"></div>
+    <div class="sh-lbl">Breaks first</div>
+    <div class="seg" id="f-brk"><button type="button" data-v="1" id="f-brk1">Player 1</button><button type="button" data-v="2" id="f-brk2">Player 2</button></div>
+    <div class="sh-lbl">Table</div><div class="tchips" id="sh-tables"></div>
+  </div>
+  <div class="sh-ft"><span class="note" id="sh-note">Enter both players and pick a table</span><button class="b-btn b-btn-quiet" type="button" id="sh-cancel">Cancel</button><button class="b-btn b-btn-primary" type="button" id="sh-go" disabled>Start match</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -263,7 +285,7 @@ function health(n){
     (bt ? '<span><b>' + bt.l + '%</b>' + (bt.c ? ' charging' : ' battery') + '</span>' : '') +
     '<span><i class="dot ' + (obsOn ? 'ok' : '') + '"></i><b>OBS</b>' + (obsOn ? 'on air' : 'off') + '</span>' +
     '<span><i class="dot ' + (brdOn ? 'ok' : '') + '"></i><b>Board</b>' + (brdOn ? 'showing' : 'off') + '</span>' +
-    (ytFor(n) ? '<span><b>YouTube</b>live</span>' : '') + '</div>';
+    (ytFor(n) ? '<span><b>YouTube</b>live</span>' : '') + (PINS[k] ? '<span class="pinchip" title="The referee types this on their phone">PIN <b>' + esc(PINS[k]) + '</b></span>' : '') + '</div>';
   return { al:al, red:al.some(function(x){ return x[0] === 'red'; }), chips:chips,
     alerts:al.length ? '<div class="als">' + al.map(function(x){ return '<div class="al ' + x[0] + '">' + esc(x[1]) + '</div>'; }).join('') + '</div>' : '' };
 }
@@ -427,40 +449,131 @@ document.addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeMenu(); if(!g('sheet').hidden) closeSheet(); } });
 addEventListener('scroll', closeMenu, { passive:true });
 
-/* ── start a match on a table (snooker; billiards and shoot-out start from the referee phone) ── */
-var SH = { table:0, mid:'', list:[] };
-function openSheet(n, mid){ SH = { table:n || 0, mid:mid || '', list:upcoming() }; if(mid && !n){ var o = SH.list.filter(function(x){ return x.id === mid; })[0]; if(o && o.table) SH.table = o.table; }
-  g('sh-q').value = ''; g('sheet').hidden = false; drawSheet(); setTimeout(function(){ g('sh-q').focus(); }, 30); }
+/* ── start a match: from the schedule, or typed in here. The table's referee remote picks it up at once. ── */
+var PLAYERS = {};
+db.ref('players').on('value', function(s){ PLAYERS = s.val() || {}; });
+var SO_DEF = { matchSec:1800, frameSec:600, shotSec:20, p2On:true, p2After:300, p2Sec:15, penalty:5, extCount:1, extSec:20, warnAt:5, endRule:'finish', reds:15 };
+var SO_PRE = { rapid:{ label:'Rapid', desc:'20 min · 5 min frames · 15 s shots', matchSec:1200, frameSec:300, shotSec:15, p2On:true, p2After:150, p2Sec:10, extCount:0, reds:6 },
+  std:{ label:'Standard', desc:'30 min · 10 min frames · 20 s shots', matchSec:1800, frameSec:600, shotSec:20, p2On:true, p2After:300, p2Sec:15, extCount:1, reds:15 },
+  long:{ label:'Long', desc:'45 min · 15 min frames · 25 s shots', matchSec:2700, frameSec:900, shotSec:25, p2On:false, p2After:600, p2Sec:20, extCount:1, reds:15 } };
+var F = {};
+function fresh(){ return { sport:'snooker', brk:1, bo:5, reds:15, fmt:'points', target:150, framePts:100, time:1800, so:'std', mid:'' }; }
+function sel(id, opts, cur){ return '<select class="b-input" id="' + id + '">' + opts.map(function(o){ return '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; }
+function bos(){ return [1,3,5,7,9,11,13,15,17,19].map(function(n){ return [n, n === 1 ? 'Single frame' : 'Best of ' + n]; }); }
+function drawOpts(){
+  var h = '';
+  if(F.sport === 'snooker') h = '<div class="f3"><div><div class="sh-lbl">Match length</div>' + sel('o-bo', bos(), F.bo) + '</div><div><div class="sh-lbl">Reds</div>' + sel('o-reds', [[15,'15 reds'],[10,'10 reds'],[6,'6 reds']], F.reds) + '</div></div>';
+  else if(F.sport === 'billiards'){
+    h = '<div class="sh-lbl">Format</div><div class="seg" id="o-fmt"><button type="button" data-v="points">Points up</button><button type="button" data-v="frames">Frames</button><button type="button" data-v="time">Timed</button></div>';
+    if(F.fmt === 'points') h += '<div class="f3"><div><div class="sh-lbl">First to</div>' + sel('o-target', [50,75,100,150,200,300,500].map(function(n){ return [n, n + ' up']; }), F.target) + '</div></div>';
+    else if(F.fmt === 'frames') h += '<div class="f3"><div><div class="sh-lbl">Match length</div>' + sel('o-bo', [1,3,5,7,9].map(function(n){ return [n, n === 1 ? 'Single frame' : 'Best of ' + n]; }), F.bo) + '</div><div><div class="sh-lbl">Each frame</div>' + sel('o-fp', [50,75,100,150].map(function(n){ return [n, n + ' up']; }), F.framePts) + '</div></div>';
+    else h += '<div class="f3"><div><div class="sh-lbl">Time</div>' + sel('o-time', [[600,'10 minutes'],[900,'15 minutes'],[1200,'20 minutes'],[1800,'30 minutes'],[2400,'40 minutes'],[3600,'60 minutes']], F.time) + '</div></div>';
+  } else h = '<div class="sh-lbl">Clock</div><div class="seg" id="o-so">' + Object.keys(SO_PRE).map(function(k){ return '<button type="button" data-v="' + k + '" title="' + SO_PRE[k].desc + '">' + SO_PRE[k].label + '</button>'; }).join('') + '</div><div class="sh-lbl" style="font-weight:500;color:var(--b-faint)">' + SO_PRE[F.so].desc + ' · ' + SO_PRE[F.so].reds + ' reds</div>' +
+    '<div class="f3"><div><div class="sh-lbl">Match length</div>' + sel('o-bo', [1,3,5,7].map(function(n){ return [n, n === 1 ? 'Single frame' : 'Best of ' + n]; }), F.bo) + '</div></div>';
+  g('f-opts').innerHTML = h;
+  segOn('f-sport', F.sport); segOn('f-brk', String(F.brk)); segOn('o-fmt', F.fmt); segOn('o-so', F.so);
+}
+function segOn(id, v){ var e = g(id); if(e) Array.prototype.forEach.call(e.children, function(b){ b.classList.toggle('on', b.dataset.v === v); }); }
+function readOpts(){ var v = function(id){ var e = g(id); return e ? +e.value : null; };
+  if(v('o-bo') != null) F.bo = v('o-bo'); if(v('o-reds') != null) F.reds = v('o-reds'); if(v('o-target') != null) F.target = v('o-target');
+  if(v('o-fp') != null) F.framePts = v('o-fp'); if(v('o-time') != null) F.time = v('o-time'); }
+function normSport(x){ x = String(x || '').toLowerCase(); return x.indexOf('billiard') >= 0 ? 'billiards' : x.indexOf('shoot') >= 0 ? 'shootout' : 'snooker'; }
+
+var SH = { table:0, list:[] };
+function openSheet(n, mid){
+  SH = { table:n || 0, list:upcoming() }; F = fresh();
+  ['f-p1','f-s1','f-p2','f-s2','f-rd','sh-q'].forEach(function(id){ g(id).value = ''; });
+  var evs = {}; Object.keys(TOUR).forEach(function(k){ var t = TOUR[k]; if(t && t.name && t.status !== 'finished') evs[t.name] = 1; });
+  g('f-evs').innerHTML = Object.keys(evs).map(function(n){ return '<option value="' + esc(n) + '">'; }).join('');
+  g('f-ev').value = Object.keys(evs)[0] || '';
+  var names = {}; Object.keys(PLAYERS).forEach(function(k){ var p = PLAYERS[k]; if(p && p.name) names[p.name] = p.state || ''; });
+  SH.names = names; g('f-names').innerHTML = Object.keys(names).sort().map(function(n){ return '<option value="' + esc(n) + '">'; }).join('');
+  g('sh-sched').hidden = !SH.list.length;
+  if(mid) pick(mid);
+  drawOpts(); g('sheet').hidden = false; drawSheet(); setTimeout(function(){ (mid ? g('sh-go') : SH.list.length ? g('sh-q') : g('f-p1')).focus(); }, 30);
+}
 function closeSheet(){ g('sheet').hidden = true; }
-function sportOk(o){ var s = String(o.sport || 'snooker').toLowerCase(); return s.indexOf('snooker') >= 0 || s === '6red' || s === '' ; }
+function pick(mid){
+  var o = SH.list.filter(function(x){ return x.id === mid; })[0]; if(!o) return; var r = REG[mid] || {};
+  F.mid = mid; F.sport = normSport(o.sport || r.sport); F.bo = +(r.bestOf || o.bo || 5); F.reds = +(o.reds || 15) || 15; F.brk = +(r.firstBreak || 1) === 2 ? 2 : 1;
+  g('f-p1').value = o.p1; g('f-s1').value = o.p1s || r.p1state || ''; g('f-p2').value = o.p2; g('f-s2').value = o.p2s || r.p2state || '';
+  g('f-ev').value = o.ev || r.tournament || ''; g('f-rd').value = o.round || r.roundName || '';
+  if(o.table && !SH.table) SH.table = o.table;
+  drawOpts();
+}
 function drawSheet(){
   var q = g('sh-q').value.trim().toLowerCase(), list = SH.list.filter(function(o){ return !q || [o.p1, o.p2, o.round, o.ev].join(' ').toLowerCase().indexOf(q) >= 0; });
+  g('sh-sched-n').textContent = SH.list.length ? '(' + SH.list.length + ')' : '';
   g('sh-t').textContent = SH.table ? 'Start a match on Table ' + SH.table : 'Start a match';
-  g('sh-list').innerHTML = list.length ? list.slice(0, 40).map(function(o){ var ok = sportOk(o);
-    return '<button type="button" class="pick' + (o.id === SH.mid ? ' on' : '') + '" data-pick="' + esc(o.id) + '"' + (ok ? '' : ' disabled title="Billiards and Shoot Out matches are started from the referee phone"') + '><span style="min-width:0"><b>' + esc(o.p1) + ' v ' + esc(o.p2) + '</b><small>' + esc([o.round, o.ev, o.dt ? hm(o.dt) : ''].filter(Boolean).join(' · ')) + (ok ? '' : ' · start from the referee phone') + '</small></span><span class="b-chip">' + (o.table ? 'Table ' + o.table : 'Any table') + '</span></button>'; }).join('')
-    : '<div class="empty">' + (SH.list.length ? 'No match matches that search.' : 'No matches are waiting. Add them in Events.') + '</div>';
+  g('sh-list').innerHTML = list.slice(0, 40).map(function(o){
+    return '<button type="button" class="pick' + (o.id === F.mid ? ' on' : '') + '" data-pick="' + esc(o.id) + '"><span style="min-width:0"><b>' + esc(o.p1) + ' v ' + esc(o.p2) + '</b><small>' + esc([o.round, o.ev, o.dt ? hm(o.dt) : ''].filter(Boolean).join(' · ')) + '</small></span><span class="b-chip">' + (o.table ? 'Table ' + o.table : 'Any table') + '</span></button>'; }).join('') || '<div class="empty">No scheduled match matches that search.</div>';
   g('sh-tables').innerHTML = tables().map(function(n){ var st = state(M['table-' + n]); return '<button type="button" data-tbl="' + n + '" class="' + (n === SH.table ? 'on' : '') + (st === 'live' ? ' busy' : '') + '">' + n + (st === 'live' ? ' · live' : '') + '</button>'; }).join('');
-  var ready = SH.mid && SH.table; g('sh-go').disabled = !ready;
-  g('sh-note').textContent = !SH.mid ? 'Pick a match' : !SH.table ? 'Pick a table' : state(M['table-' + SH.table]) === 'live' ? 'Table ' + SH.table + ' is live. Starting replaces that match' : 'Ready on Table ' + SH.table;
+  g('f-brk1').textContent = (g('f-p1').value.trim() || 'Player 1'); g('f-brk2').textContent = (g('f-p2').value.trim() || 'Player 2');
+  var p1 = g('f-p1').value.trim(), p2 = g('f-p2').value.trim(), ok = p1 && p2 && SH.table;
+  g('sh-go').disabled = !ok;
+  var pin = SH.table && PINS['table-' + SH.table];
+  g('sh-note').textContent = !p1 || !p2 ? 'Enter both players' : !SH.table ? 'Pick a table' : state(M['table-' + SH.table]) === 'live' ? 'Table ' + SH.table + ' is live. Starting replaces that match' : 'Ready on Table ' + SH.table + (pin ? ' · referee PIN ' + pin : '');
 }
+['f-p1','f-p2'].forEach(function(id, i){ g(id).addEventListener('input', function(){ var st = SH.names && SH.names[this.value.trim()]; var se = g(i ? 'f-s2' : 'f-s1'); if(st && !se.value) se.value = st; if(F.mid){ F.mid = ''; } drawSheet(); }); });
 g('sh-q').addEventListener('input', drawSheet);
 g('sh-x').onclick = g('sh-cancel').onclick = closeSheet;
+g('sheet').addEventListener('change', function(e){ if(e.target.tagName === 'SELECT') readOpts(); });
 g('sheet').addEventListener('click', function(e){
   if(e.target === g('sheet')){ closeSheet(); return; }
-  var p = e.target.closest('[data-pick]'); if(p && !p.disabled){ SH.mid = p.dataset.pick; var o = SH.list.filter(function(x){ return x.id === SH.mid; })[0]; if(o && o.table && !SH.table) SH.table = o.table; drawSheet(); return; }
-  var t = e.target.closest('[data-tbl]'); if(t){ SH.table = +t.dataset.tbl; drawSheet(); }
+  var pk = e.target.closest('[data-pick]'); if(pk){ pick(pk.dataset.pick); drawSheet(); return; }
+  var t = e.target.closest('[data-tbl]'); if(t){ SH.table = +t.dataset.tbl; drawSheet(); return; }
+  var sb = e.target.closest('.seg button'); if(sb){ var id = sb.parentNode.id, v = sb.dataset.v; readOpts();
+    if(id === 'f-sport'){ F.sport = v; if(v === 'shootout'){ F.bo = Math.min(F.bo, 7); } drawOpts(); }
+    else if(id === 'f-brk'){ F.brk = +v; segOn('f-brk', v); }
+    else if(id === 'o-fmt'){ F.fmt = v; drawOpts(); }
+    else if(id === 'o-so'){ F.so = v; drawOpts(); }
+    drawSheet(); }
 });
+
+/* the match exactly as each referee remote would create it */
+function buildMatch(id, n, t){
+  var P1 = { name:g('f-p1').value.trim(), state:g('f-s1').value.trim() }, P2 = { name:g('f-p2').value.trim(), state:g('f-s2').value.trim() };
+  var ev = g('f-ev').value.trim(), rd = g('f-rd').value.trim(), b = F.brk, m;
+  if(F.sport === 'billiards'){
+    m = { matchId:id, sport:'billiards', format:F.fmt, status:'active', matchWinner:null, tableNumber:n, tournament:ev || 'Billiards Match', roundName:rd,
+      turn:b, currentBreak:0, lastPoints:0, frameStartTime:t, matchStartTime:t, referee:'',
+      player1:{ name:P1.name, score:0, frames:0, state:P1.state }, player2:{ name:P2.name, score:0, frames:0, state:P2.state } };
+    if(F.fmt === 'points'){ m.targetScore = F.target; m.currentFrame = 1; m.bestOf = 1; }
+    else if(F.fmt === 'frames'){ m.targetScore = F.framePts; m.bestOf = F.bo; m.currentFrame = 1; }
+    else { m.timeLimit = F.time; m.timeRemaining = F.time; m.timerRunning = false; m.timerStarted = null; m.currentFrame = 1; m.bestOf = 1; }
+  } else if(F.sport === 'shootout'){
+    var pre = SO_PRE[F.so], cfg = {}; Object.keys(SO_DEF).forEach(function(k){ cfg[k] = pre[k] !== undefined ? pre[k] : SO_DEF[k]; });
+    m = { matchId:id, sport:'shootout', tableNumber:n, tournament:ev || 'Shoot Out', roundName:rd, bestOf:F.bo, currentFrame:1, status:'active', matchWinner:null,
+      turn:b, breakPlayer:b, frameBreaker:b, currentBreak:0, breakBalls:[], redsRemaining:cfg.reds, bestBreak1:0, bestBreak2:0,
+      frameStartTime:t, matchStartTime:t, shotClockEnabled:false, referee:'',
+      player1:{ name:P1.name, frames:0, score:0, state:P1.state, currentBreak:0 }, player2:{ name:P2.name, frames:0, score:0, state:P2.state, currentBreak:0 },
+      so:{ cfg:cfg, started:false, clk:{ running:false, mEl:0, fEl:0, sEl:0, sDur:cfg.shotSec * 1000 }, ext:{ p1:cfg.extCount, p2:cfg.extCount },
+        stats:{ p1:{ shots:0, ms:0, tf:0 }, p2:{ shots:0, ms:0, tf:0 } }, frames:[], matchUp:false, decider:false,
+        explainer:{ on:true, ts:t }, ev:{ t:'ready', txt:'SHOOT OUT', sub:P1.name + ' v ' + P2.name, ts:t } } };
+  } else {
+    m = { matchId:id, sport:'snooker', tableNumber:n, tournament:ev || 'Match', roundName:rd, bestOf:F.bo, currentFrame:1, status:'active', matchWinner:null,
+      turn:b, breakPlayer:b, frameBreaker:b, currentBreak:0, breakBalls:[], reds:F.reds, redsRemaining:F.reds, lastFoul:null, bestBreak1:0, bestBreak2:0,
+      frameStartTime:t, matchStartTime:t, shotClockEnabled:false, shotClockDuration:60, shotClockStarted:t, referee:'',
+      player1:{ name:P1.name, frames:0, score:0, state:P1.state, currentBreak:0 }, player2:{ name:P2.name, frames:0, score:0, state:P2.state, currentBreak:0 } };
+  }
+  return m;
+}
 g('sh-go').onclick = function(){
-  var o = SH.list.filter(function(x){ return x.id === SH.mid; })[0], n = SH.table; if(!o || !n) return;
-  var cur = M['table-' + n];
-  if(state(cur) === 'live' && !confirm('Table ' + n + ' has a live match (' + ((cur.player1 || {}).name || '') + ' v ' + ((cur.player2 || {}).name || '') + '). Replace it?')) return;
-  var r = REG[o.id] || {}, t = Date.now(), bf = r.firstBreak || 1, reds = +(o.reds || 15) || 15, up = {};
-  up['matches/table-' + n] = { matchId:o.id, sport:'snooker', tableNumber:n, tournament:o.ev || r.tournament || 'Match', roundName:o.round || r.roundName || '', bestOf:+(r.bestOf || o.bo || 5),
-    currentFrame:1, status:'active', matchWinner:null, turn:bf, breakPlayer:bf, frameBreaker:bf, currentBreak:0, breakBalls:[], reds:reds, redsRemaining:reds,
-    lastFoul:null, bestBreak1:0, bestBreak2:0, frameStartTime:t, matchStartTime:t, shotClockEnabled:false, shotClockDuration:60, shotClockStarted:t,
-    player1:{ name:o.p1, frames:0, score:0, state:o.p1s || r.p1state || '' }, player2:{ name:o.p2, frames:0, score:0, state:o.p2s || r.p2state || '' } };
-  up['match_registry/' + o.id + '/status'] = 'active'; up['match_registry/' + o.id + '/tableNumber'] = n; up['match_registry/' + o.id + '/startTime'] = t;
-  (cur && cur.player1 ? clearTable(n) : Promise.resolve()).then(function(){ return db.ref().update(up); }).then(function(){ closeSheet(); toast(o.p1 + ' v ' + o.p2 + ' started on Table ' + n); }, function(){ toast('Couldn’t start it. Are you signed in as staff?'); });
+  readOpts();
+  var n = SH.table, cur = M['table-' + n], btn = g('sh-go'); if(!n) return;
+  if(state(cur) === 'live' && !confirm('Table ' + n + ' has a live match (' + ((cur.player1 || {}).name || '') + ' v ' + ((cur.player2 || {}).name || '') + '). Replace it? It is saved as unfinished.')) return;
+  btn.disabled = true;
+  var mid = F.mid, idP = mid ? Promise.resolve(mid) : new Promise(function(res, rej){
+    db.ref('meta/matchCounter').transaction(function(c){ return (c || 0) + 1; }, function(e, ok, snap){ if(e || !ok) return rej(e); res('UPBSA-' + String(snap.val()).padStart(4, '0')); }); });
+  idP.then(function(id){
+    var t = now(), m = buildMatch(id, n, t), up = {};
+    up['matches/table-' + n] = m;
+    if(mid){ up['match_registry/' + id + '/status'] = 'active'; up['match_registry/' + id + '/tableNumber'] = n; up['match_registry/' + id + '/tableKey'] = 'table-' + n; up['match_registry/' + id + '/startTime'] = t; }
+    else up['match_registry/' + id] = { matchId:id, sport:m.sport, status:'active', tableKey:'table-' + n, tableNumber:n, tournament:m.tournament, roundName:m.roundName || '', bestOf:m.bestOf || 1,
+      p1:m.player1.name, p1state:m.player1.state, p2:m.player2.name, p2state:m.player2.state, firstBreak:F.brk, format:m.format || null, startTime:t };
+    return (cur && cur.player1 ? clearTable(n) : Promise.resolve()).then(function(){ return db.ref().update(up); }).then(function(){
+      closeSheet(); var pin = PINS['table-' + n]; toast(m.player1.name + ' v ' + m.player2.name + ' is on Table ' + n + (pin ? '. Referee PIN ' + pin : '')); });
+  }).catch(function(){ toast('Couldn’t start it. Are you signed in as staff?'); }).then(function(){ btn.disabled = false; });
 };
 g('reload').onclick = function(){ db.ref('settings/reload').set(Date.now()).then(function(){ toast('Screens are reloading'); }, function(){ toast('Couldn’t send. Are you signed in as staff?'); }); };
 g('pub').href = abs('bracket.html');
