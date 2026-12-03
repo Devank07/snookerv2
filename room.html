@@ -15,14 +15,14 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="upbsa-auth.js?v=20261028c" data-mode="admin"></script>
 <style>
-:root{--volt:#D2F53C;--volt-ink:#0B0B0C;--live:#0B0B0C;--live2:#18181B;--live-line:rgba(255,255,255,.09);--live-dim:rgba(255,255,255,.58);--live-faint:rgba(255,255,255,.38);}
+:root{--lime:#D2F53C;--sky:#6CC6FF;--coral:#FF8A5B;--violet:#B79CFF;--pink:#FF78B9;--mint:#4FE0A8;--p1:var(--lime);--p2:var(--sky);--volt:#D2F53C;--volt-ink:#0B0B0C;--live:#0B0B0C;--live2:#18181B;--live-line:rgba(255,255,255,.09);--live-dim:rgba(255,255,255,.58);--live-faint:rgba(255,255,255,.38);}
 body{min-height:100vh;}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;}
 /* sidebar */
 .side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:20px 14px;background:var(--b-card);border-right:1px solid var(--b-line);}
 .side .b-logo{padding:4px 10px 18px;}
 .org{display:flex;align-items:center;gap:10px;margin:0 4px 14px;padding:10px 12px;border-radius:12px;background:var(--b-sunk);}
-.org i{width:30px;height:30px;border-radius:9px;background:var(--b-ink);color:var(--volt);display:flex;align-items:center;justify-content:center;font:800 13px var(--b-font);font-style:normal;}
+.org i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--lime),var(--sky));color:#0B0B0C;display:flex;align-items:center;justify-content:center;font:800 13px var(--b-font);font-style:normal;}
 .org b{display:block;font:600 14px var(--b-font);}.org small{color:var(--b-faint);font-size:12px;}
 .side h6{margin:14px 12px 6px;font:600 11px var(--b-font);letter-spacing:.08em;text-transform:uppercase;color:var(--b-faint);}
 .nv{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--b-dim);font:500 15px var(--b-font);text-decoration:none!important;}
@@ -51,14 +51,21 @@ main{padding:28px 32px 56px;min-width:0;}
 .tile{border-radius:22px;background:var(--b-card);border:1px solid var(--b-line);box-shadow:var(--b-sh);padding:20px 22px;min-width:0;}
 .sp{grid-column:span var(--sp,12);}.s3{grid-column:span 3;}.s4{grid-column:span 4;}.s6{grid-column:span 6;}.s8{grid-column:span 8;}.s12{grid-column:span 12;}
 .k{font:600 12.5px var(--b-font);color:var(--b-faint);display:flex;align-items:center;gap:8px;}
+.tile:not(.c):not(.lt) > .k:first-child{font-size:13.5px;color:var(--b-text);}
 .big{margin-top:10px;font:italic 800 46px/1 var(--b-font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
 .big small{font:500 15px var(--b-font);color:var(--b-faint);letter-spacing:0;font-style:normal;margin-left:4px;}
 .sub{margin-top:8px;color:var(--b-faint);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.tile.volt{background:var(--volt);border-color:var(--volt);}.tile.volt .k,.tile.volt .sub,.tile.volt .big small{color:rgba(11,11,12,.62);}.tile.volt .big{color:var(--volt-ink);}
+.tile.c{background:var(--c);border-color:transparent;position:relative;overflow:hidden;color:#0B0B0C;}
+.tile.c .k,.tile.c .sub,.tile.c .big small{color:rgba(11,11,12,.64);}
+.tile.c .k b{width:30px;height:30px;border-radius:10px;background:#0B0B0C;color:var(--c);display:inline-flex;align-items:center;justify-content:center;}
+.tile.c .k b svg{width:16px;height:16px;}
+.tile.c > *{position:relative;z-index:1;}
+.tile.c::after{content:"";position:absolute;right:-34px;bottom:-44px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.28);}
+.tile.c::before{content:"";position:absolute;right:30px;bottom:-70px;width:110px;height:110px;border-radius:50%;border:14px solid rgba(11,11,12,.06);}
 /* live table */
-.lt{background:var(--live);border-color:var(--live);color:#fff;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 40px rgba(0,0,0,.18);}
+.lt{background:radial-gradient(90% 70% at 100% 0%,color-mix(in srgb,var(--tc) 26%,transparent),transparent 62%),radial-gradient(70% 60% at 0% 100%,color-mix(in srgb,var(--p2) 12%,transparent),transparent 60%),var(--live);border-color:var(--live);color:#fff;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 40px rgba(0,0,0,.18);}
 .lt .top{display:flex;align-items:center;gap:10px;}
-.lt .tn{height:28px;padding:0 12px;border-radius:980px;background:var(--live2);display:inline-flex;align-items:center;font:700 13px var(--b-font);}
+.lt .tn{height:28px;padding:0 12px;border-radius:980px;background:var(--tc);color:#0B0B0C;display:inline-flex;align-items:center;font:700 13px var(--b-font);}
 .lt .lv{display:inline-flex;align-items:center;gap:6px;color:var(--volt);font:700 12px var(--b-font);letter-spacing:.06em;}
 .lt .lv i{width:7px;height:7px;border-radius:50%;background:var(--volt);animation:pulse 1.6s infinite;}
 .lt .ev{flex:1;min-width:0;text-align:right;color:var(--live-faint);font:500 12.5px var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -66,32 +73,46 @@ main{padding:28px 32px 56px;min-width:0;}
 .pr + .pr{margin-top:-4px;}
 .pr .nm{min-width:0;}
 .pr .nm b{display:flex;align-items:center;gap:8px;font:600 19px/1.2 var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.pr .nm b i{width:8px;height:8px;border-radius:50%;background:var(--volt);flex:none;visibility:hidden;}
+.pr .nm b i{width:8px;height:8px;border-radius:50%;background:var(--pc);box-shadow:0 0 10px var(--pc);flex:none;visibility:hidden;}
+.pr{--pc:var(--p1);}.pr.two{--pc:var(--p2);}
+.pr .nm b::before{content:"";width:4px;height:22px;border-radius:3px;background:var(--pc);flex:none;order:-1;}
 .pr.at .nm b i{visibility:visible;}
-.pr .nm small{color:var(--live-faint);font:600 11.5px var(--b-font);letter-spacing:.04em;margin-left:16px;}
+.pr .nm small{color:var(--live-faint);font:600 11.5px var(--b-font);letter-spacing:.04em;margin-left:28px;}
 .pr .pts{font:600 15px var(--b-font);color:var(--live-dim);font-variant-numeric:tabular-nums;}
 .pr .fr{height:52px;border-radius:14px;background:var(--live2);display:flex;align-items:center;justify-content:center;font:italic 800 32px/1 var(--b-font);font-variant-numeric:tabular-nums;}
-.pr.lead .fr{background:var(--volt);color:var(--volt-ink);}
+.pr .fr{color:var(--pc);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc) 35%,transparent);}
+.pr.lead .fr{background:var(--pc);color:#0B0B0C;box-shadow:0 8px 24px color-mix(in srgb,var(--pc) 35%,transparent);}
 .meta{display:flex;flex-wrap:wrap;gap:8px;}
 .meta span{height:28px;padding:0 11px;border-radius:980px;background:var(--live2);display:inline-flex;align-items:center;gap:6px;color:var(--live-dim);font:500 12.5px var(--b-font);}
 .meta span b{color:#fff;font-weight:700;}
-.meta .brk{background:rgba(210,245,60,.14);color:var(--volt);}
-.meta .brk b{color:var(--volt);}
+.meta .brk{background:color-mix(in srgb,var(--coral) 18%,transparent);color:var(--coral);}
+.meta .brk b{color:var(--coral);}
 .mom{border-top:1px solid var(--live-line);padding-top:12px;}
 .mom .k{color:var(--live-faint);justify-content:space-between;}
-.mom svg{display:block;width:100%;height:84px;margin-top:6px;overflow:visible;}
+.mom .k em{font-style:normal;display:inline-flex;align-items:center;gap:6px;}.mom .k em i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+.mg{position:relative;display:flex;gap:10px;height:118px;margin-top:10px;}
+.mg::before{content:"";position:absolute;left:0;right:0;top:calc((100% - 18px)/2);border-top:1px solid rgba(255,255,255,.16);}
+.mc{flex:0 1 44px;min-width:14px;display:grid;grid-template-rows:1fr 1fr 18px;}
+.mc .u{display:flex;align-items:flex-end;}.mc .d{display:flex;align-items:flex-start;}
+.mc i{display:block;width:100%;min-height:3px;}
+.mc .u i{background:linear-gradient(to top,color-mix(in srgb,var(--p1) 70%,transparent),var(--p1));border-radius:7px 7px 2px 2px;}
+.mc .d i{background:linear-gradient(to bottom,color-mix(in srgb,var(--p2) 70%,transparent),var(--p2));border-radius:2px 2px 7px 7px;}
+.mc.now i{background:transparent!important;border:1.5px dashed var(--p1);}.mc.now .d i{border-color:var(--p2);}
+.mc span{font:600 10.5px/18px var(--b-font);color:var(--live-faint);text-align:center;}
+.mc.now span{color:#fff;}
 .mom .none{color:var(--live-faint);font-size:12.5px;margin-top:8px;}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;}
 .acts a,.acts button{height:36px;padding:0 14px;border-radius:980px;border:1px solid var(--live-line);background:transparent;color:#fff;font:600 13px var(--b-font);display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none!important;}
 .acts a:hover,.acts button:hover{background:var(--live2);}
-.acts .pri{background:var(--volt);color:var(--volt-ink);border-color:var(--volt);}
-.acts .pri:hover{background:#DDFA5F;}
+.acts .pri{background:var(--tc,var(--lime));color:#0B0B0C;border-color:transparent;}
+.acts .pri:hover{filter:brightness(1.08);}
 /* finished + free tables */
-.ft{display:flex;flex-direction:column;gap:10px;}
+.ft{display:flex;flex-direction:column;gap:10px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 16%,#fff),#fff 55%);}
 .ft .top{display:flex;align-items:center;gap:10px;}
-.ft .tn{height:28px;padding:0 12px;border-radius:980px;background:var(--b-sunk);display:inline-flex;align-items:center;font:700 13px var(--b-font);}
+.ft .tn{height:28px;padding:0 12px;border-radius:980px;background:var(--tc);color:#0B0B0C;display:inline-flex;align-items:center;font:700 13px var(--b-font);}
 .ft .st{font:600 12px var(--b-font);color:var(--b-faint);}
-.ft .st.done{color:var(--b-good);}
+.ft .st{height:24px;padding:0 10px;border-radius:980px;background:var(--b-sunk);display:inline-flex;align-items:center;}
+.ft .st.done{color:#08754F;background:color-mix(in srgb,var(--mint) 30%,#fff);}
 .ft .line{font:600 16px/1.3 var(--b-font);}
 .ft .line small{display:block;font:500 13px var(--b-font);color:var(--b-faint);margin-top:3px;}
 .ft .acts a,.ft .acts button{border-color:var(--b-line2);color:var(--b-text);}
@@ -101,17 +122,18 @@ main{padding:28px 32px 56px;min-width:0;}
 .list{display:flex;flex-direction:column;margin-top:10px;}
 .li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--b-line);}
 .li:first-child{border-top:0;}
-.li .t{font:600 13px var(--b-font);color:var(--b-faint);}
+.li .t{font:700 12.5px/1.2 var(--b-font);color:#4A2BB8;background:color-mix(in srgb,var(--violet) 26%,#fff);border-radius:10px;padding:7px 6px;text-align:center;}
 .li .w{min-width:0;font:600 14.5px var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .li .w small{display:block;font:500 12.5px var(--b-font);color:var(--b-faint);}
 .li .r{font:italic 800 20px var(--b-font);}
-.li .tb{height:26px;padding:0 10px;border-radius:980px;background:var(--b-sunk);display:inline-flex;align-items:center;font:600 12px var(--b-font);color:var(--b-dim);}
+.li .tb{height:26px;padding:0 10px;border-radius:980px;background:var(--tc,var(--b-sunk));display:inline-flex;align-items:center;font:700 12px var(--b-font);color:#0B0B0C;}
 .empty{color:var(--b-faint);font-size:14px;padding:14px 0 4px;}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;}
 .quick.wide{grid-template-columns:repeat(4,minmax(0,1fr));}
 .quick a,.quick button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--b-sunk);border:0;color:var(--b-text);font:600 14px var(--b-font);text-align:left;cursor:pointer;text-decoration:none!important;}
 .quick a:hover,.quick button:hover{background:var(--b-line);}
-.quick svg{width:18px;height:18px;flex:none;color:var(--b-faint);}
+.quick svg{width:32px;height:32px;padding:7px;border-radius:10px;flex:none;color:#0B0B0C;background:var(--qc,var(--lime));}
+.quick a:nth-child(2){--qc:var(--sky);}.quick a:nth-child(3){--qc:var(--coral);}.quick a:nth-child(4){--qc:var(--violet);}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;padding:12px 18px;border-radius:12px;background:var(--b-ink);color:#fff;font:500 14px var(--b-font);display:none;box-shadow:0 10px 30px rgba(0,0,0,.25);}
 @media (max-width:1180px){.sp{grid-column:span 6;}.s3{grid-column:span 6;}.s4{grid-column:span 6;}.s8{grid-column:span 12;}}
 @media (max-width:900px){
@@ -210,32 +232,29 @@ function upcoming(){
 }
 
 /* ── momentum: one bar per frame, up for the first player, down for the second; the frame in play is the outlined bar ── */
+var TC = ['var(--lime)', 'var(--sky)', 'var(--coral)', 'var(--violet)', 'var(--pink)', 'var(--mint)'];
+function tc(n){ return TC[((+n || 1) - 1) % TC.length]; }
 function momentum(m){
   var log = (m.frameLog || []).slice(), p1 = m.player1 || {}, p2 = m.player2 || {}, live = m.status !== 'finished';
   var cur = live ? { n:m.currentFrame || log.length + 1, a:+(p1.score || 0), b:+(p2.score || 0), live:true } : null;
   var bars = log.concat(cur && (cur.a || cur.b) ? [cur] : []);
   if(!bars.length) return '<div class="none">' + ((p1.frames || p2.frames) ? 'Frame-by-frame scores show from the next frame on.' : 'Bars appear as frames are played.') + '</div>';
-  var W = 520, H = 84, mid = H / 2, maxd = Math.max(40, Math.max.apply(null, bars.map(function(f){ return Math.abs(f.a - f.b); })));
-  var slot = Math.min(56, W / Math.max(bars.length, 9)), bw = Math.max(10, slot - 10);
-  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Points difference in each frame">' +
-    '<line x1="0" x2="' + W + '" y1="' + mid + '" y2="' + mid + '" stroke="rgba(255,255,255,.18)"/>';
-  bars.forEach(function(f, i){
-    var d = f.a - f.b, h = Math.max(3, Math.abs(d) / maxd * (mid - 8)), x = i * slot + 2, y = d >= 0 ? mid - h : mid;
-    var fill = f.live ? 'none' : d >= 0 ? '#D2F53C' : 'rgba(255,255,255,.75)', stroke = f.live ? (d >= 0 ? '#D2F53C' : 'rgba(255,255,255,.75)') : 'none';
-    s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="3" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"' + (f.live ? ' stroke-dasharray="3 3"' : '') + '><title>Frame ' + f.n + ': ' + f.a + '–' + f.b + (f.live ? ' (in play)' : '') + '</title></rect>';
-  });
-  return s + '</svg>';
+  var maxd = Math.max(30, Math.max.apply(null, bars.map(function(f){ return Math.abs(f.a - f.b); })));
+  return '<div class="mg" role="img" aria-label="Points difference in each frame">' + bars.map(function(f){
+    var d = f.a - f.b, h = Math.round(Math.abs(d) / maxd * 100);
+    return '<div class="mc' + (f.live ? ' now' : '') + '" title="Frame ' + f.n + ': ' + f.a + '–' + f.b + (f.live ? ' (in play)' : '') + '"><div class="u">' + (d > 0 ? '<i style="height:' + h + '%"></i>' : '') + '</div><div class="d">' + (d < 0 ? '<i style="height:' + h + '%"></i>' : '') + '</div><span>' + (f.live ? 'Now' : 'F' + f.n) + '</span></div>';
+  }).join('') + '</div>';
 }
 
 function liveTile(n, m){
   var p1 = m.player1 || {}, p2 = m.player2 || {}, f1 = +(p1.frames || 0), f2 = +(p2.frames || 0), done = m.status === 'finished';
   var brk = +(m.currentBreak || 0), at = m.turn === 2 ? 2 : 1, who = at === 1 ? p1 : p2;
-  var row = function(p, f, me){ return '<div class="pr' + (!done && at === me ? ' at' : '') + (f > (me === 1 ? f2 : f1) ? ' lead' : '') + '"><div class="nm"><b><i></i>' + esc(p.name || 'Player ' + me) + '</b>' + (p.state ? '<small>' + esc(p.state) + '</small>' : '') + '</div><span class="pts">' + (done ? '' : esc(p.score || 0) + ' pts') + '</span><span class="fr">' + f + '</span></div>'; };
-  return '<div class="tile lt s6" data-t="' + n + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="lv"><i></i>LIVE</span><span class="ev">' + esc([m.round || m.roundName, m.tournament].filter(Boolean).join(' · ')) + '</span></div>' +
+  var row = function(p, f, me){ return '<div class="pr' + (!done && at === me ? ' at' : '') + (f > (me === 1 ? f2 : f1) ? ' lead' : '') + (me === 2 ? ' two' : '') + '"><div class="nm"><b><i></i>' + esc(p.name || 'Player ' + me) + '</b>' + (p.state ? '<small>' + esc(p.state) + '</small>' : '') + '</div><span class="pts">' + (done ? '' : esc(p.score || 0) + ' pts') + '</span><span class="fr">' + f + '</span></div>'; };
+  return '<div class="tile lt s6" data-t="' + n + '" style="--tc:' + tc(n) + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="lv"><i></i>LIVE</span><span class="ev">' + esc([m.round || m.roundName, m.tournament].filter(Boolean).join(' · ')) + '</span></div>' +
     row(p1, f1, 1) + row(p2, f2, 2) +
     '<div class="meta"><span>Frame <b>' + esc(m.currentFrame || 1) + '</b></span><span>Best of <b>' + esc(m.bestOf || '–') + '</b></span>' + (m.reds ? '<span><b>' + esc(m.reds) + '</b> reds</span>' : '') +
       (brk ? '<span class="brk">Break <b>' + brk + '</b> · ' + esc(last(who.name)) + '</span>' : '') + '</div>' +
-    '<div class="mom"><div class="k"><span>Momentum, frame by frame</span><span>▲ ' + esc(last(p1.name)) + ' · ▼ ' + esc(last(p2.name)) + '</span></div>' + momentum(m) + '</div>' +
+    '<div class="mom"><div class="k"><span>Momentum, frame by frame</span><span style="display:flex;gap:12px"><em><i style="background:var(--p1)"></i>' + esc(last(p1.name)) + '</em><em><i style="background:var(--p2)"></i>' + esc(last(p2.name)) + '</em></span></div>' + momentum(m) + '</div>' +
     '<div class="acts"><a class="pri" href="go.html?t=' + n + '" target="_blank">Referee remote</a><button type="button" data-board="' + n + '">Scoreboard link</button><button type="button" data-obs="' + n + '">OBS link</button></div></div>';
 }
 function freeTile(n, m, nx, sp){
@@ -243,7 +262,7 @@ function freeTile(n, m, nx, sp){
   if(st === 'done'){ var p1 = m.player1 || {}, p2 = m.player2 || {}, w = m.matchWinner === 2 ? p2 : p1, l = w === p1 ? p2 : p1;
     line = '<div class="line">' + esc(w.name) + ' won ' + esc(Math.max(+p1.frames || 0, +p2.frames || 0)) + '–' + esc(Math.min(+p1.frames || 0, +p2.frames || 0)) + '<small>v ' + esc(l.name) + (m.tournament ? ' · ' + esc(m.tournament) : '') + '</small></div>'; }
   else line = nx ? '<div class="line">' + esc(nx.p1) + ' v ' + esc(nx.p2) + '<small>Next' + (nx.dt ? ' · ' + esc(hm(nx.dt)) : '') + (nx.round ? ' · ' + esc(nx.round) : '') + '</small></div>' : '<div class="line" style="color:var(--b-faint)">Nothing scheduled<small>Referees can pick a match on their phone</small></div>';
-  return '<div class="tile ft sp" style="--sp:' + (sp || 3) + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="st' + (st === 'done' ? ' done' : '') + '">' + (st === 'done' ? 'Finished' : 'Free') + '</span></div>' + line +
+  return '<div class="tile ft sp" style="--sp:' + (sp || 3) + ';--tc:' + tc(n) + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="st' + (st === 'done' ? ' done' : '') + '">' + (st === 'done' ? 'Finished' : 'Free') + '</span></div>' + line +
     '<div class="acts"><a class="pri" href="go.html?t=' + n + '" target="_blank">Remote</a><button type="button" data-board="' + n + '">Board</button></div></div>';
 }
 
@@ -257,10 +276,10 @@ function render(){
   g('livepill').querySelector('span').textContent = lives.length + ' live';
   var h = '';
   /* the numbers */
-  h += '<div class="tile s3 volt"><div class="k">Tables live</div><div class="big">' + lives.length + '<small>of ' + list.length + '</small></div><div class="sub">' + (lives.length ? 'Live from the referee phones' : 'No match in play right now') + '</div></div>';
-  h += '<div class="tile s3"><div class="k">Matches left today</div><div class="big">' + todayLeft.length + '</div><div class="sub">' + (up.length ? up.length + ' still to play in all' : 'Nothing scheduled') + '</div></div>';
-  h += '<div class="tile s3"><div class="k">Highest break today</div><div class="big">' + (best ? esc(best.v) : '–') + '</div><div class="sub">' + (best ? esc(best.name || '') : 'From the referee phones') + '</div></div>';
-  h += '<div class="tile s3"><div class="k">Watching the live page</div><div class="big">' + viewers + '</div><div class="sub">people right now</div></div>';
+  h += '<div class="tile s3 c" style="--c:var(--lime)"><div class="k"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l3-8 4 16 3-8h7"/></svg></b>Tables live</div><div class="big">' + lives.length + '<small>of ' + list.length + '</small></div><div class="sub">' + (lives.length ? 'Live from the referee phones' : 'No match in play right now') + '</div></div>';
+  h += '<div class="tile s3 c" style="--c:var(--sky)"><div class="k"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></b>Matches left today</div><div class="big">' + todayLeft.length + '</div><div class="sub">' + (up.length ? up.length + ' still to play in all' : 'Nothing scheduled') + '</div></div>';
+  h += '<div class="tile s3 c" style="--c:var(--coral)"><div class="k"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z"/></svg></b>Highest break today</div><div class="big">' + (best ? esc(best.v) : '–') + '</div><div class="sub">' + (best ? esc(best.name || '') : 'From the referee phones') + '</div></div>';
+  h += '<div class="tile s3 c" style="--c:var(--violet)"><div class="k"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></b>Watching the live page</div><div class="big">' + viewers + '</div><div class="sub">people right now</div></div>';
   /* live tables, then the rest */
   lives.forEach(function(n){ h += liveTile(n, M['table-' + n]); });
   var odd = lives.length % 2, rest = list.filter(function(n){ return state(M['table-' + n]) !== 'live'; });
@@ -286,7 +305,7 @@ var QUICK = '<a href="manager.html"><svg viewBox="0 0 24 24" fill="none" stroke=
 function nextList(up){
   if(!up.length) return '<div class="empty">Nothing waiting. Add matches in Events and draws.</div>';
   return '<div class="list">' + up.slice(0, 5).map(function(o){
-    return '<div class="li"><span class="t">' + (o.dt ? esc(hm(o.dt)) : '—') + '</span><span class="w">' + esc(o.p1) + ' v ' + esc(o.p2) + '<small>' + esc([o.round, o.ev].filter(Boolean).join(' · ')) + '</small></span>' + (o.table ? '<span class="tb">Table ' + o.table + '</span>' : '<span class="tb">No table</span>') + '</div>'; }).join('') + '</div>';
+    return '<div class="li"><span class="t">' + (o.dt ? esc(hm(o.dt)) : '—') + '</span><span class="w">' + esc(o.p1) + ' v ' + esc(o.p2) + '<small>' + esc([o.round, o.ev].filter(Boolean).join(' · ')) + '</small></span>' + (o.table ? '<span class="tb" style="--tc:' + tc(o.table) + '">Table ' + o.table + '</span>' : '<span class="tb">No table</span>') + '</div>'; }).join('') + '</div>';
 }
 
 /* ── links to copy ── */
