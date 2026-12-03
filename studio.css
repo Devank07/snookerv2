@@ -1,0 +1,47 @@
+/* Ballr Studio shell: one sidebar and page frame shared by every organiser page.
+   Pages load ballr-ui.css first, then this file and studio.js, and put their content in <main class="st-main">. */
+:root{--st-red:#E3242B;--st-side:248px;}
+body{min-height:100vh;}
+.st-app{display:grid;grid-template-columns:var(--st-side) minmax(0,1fr);min-height:100vh;}
+.st-side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;padding:20px 14px 12px;background:var(--b-card);border-right:1px solid var(--b-line);overflow-y:auto;z-index:20;}
+.st-side .b-logo{padding:4px 10px 18px;}
+.st-org{display:flex;align-items:center;gap:10px;margin:0 4px 12px;padding:10px 12px;border-radius:12px;background:var(--b-sunk);min-width:0;}
+.st-org i{width:30px;height:30px;border-radius:9px;background:var(--st-red);color:#fff;display:flex;align-items:center;justify-content:center;font:800 13px var(--b-font);font-style:normal;flex:none;}
+.st-org div{min-width:0;}
+.st-org b{display:block;font:600 14px var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.st-org small{color:var(--b-faint);font-size:12px;}
+.st-side h6{margin:14px 12px 6px;font:600 11px var(--b-font);letter-spacing:.08em;text-transform:uppercase;color:var(--b-faint);}
+.st-nv{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--b-dim);font:500 15px var(--b-font);text-decoration:none!important;white-space:nowrap;}
+.st-nv svg{width:20px;height:20px;flex:none;}
+.st-nv:hover{background:var(--b-sunk);color:var(--b-text);}
+.st-nv.on{background:var(--b-ink);color:var(--b-ink-tx);}
+.st-nv.on svg{color:var(--st-red);}
+.st-nv .ext{margin-left:auto;color:var(--b-faint);font-size:13px;}
+.st-side .st-sp{flex:1;min-height:12px;}
+.st-me{display:flex;align-items:center;gap:10px;padding:12px 8px 4px;border-top:1px solid var(--b-line);margin-top:8px;}
+.st-me i{width:34px;height:34px;border-radius:50%;background:var(--b-acc-soft);color:var(--b-acc);display:flex;align-items:center;justify-content:center;font:700 14px var(--b-font);font-style:normal;flex:none;}
+.st-me div{min-width:0;flex:1;}
+.st-me b{display:block;font:600 13.5px var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.st-me small{color:var(--b-faint);font-size:12px;}
+.st-me button{border:0;background:none;color:var(--b-faint);font:500 13px var(--b-font);cursor:pointer;padding:6px;}
+.st-me button:hover{color:var(--b-bad);}
+.st-main{padding:28px 32px 56px;min-width:0;}
+/* page header used by every Studio page */
+.st-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;margin-bottom:24px;}
+.st-head h1{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:0;}
+.st-head p{margin:4px 0 0;color:var(--b-faint);font-size:15px;}
+.st-head .st-sp{flex:1;}
+.st-head .b-btn{min-height:40px;font-size:14px;}
+.st-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;padding:12px 18px;border-radius:12px;background:var(--b-ink);color:var(--b-ink-tx);font:500 14px var(--b-font);display:none;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px);}
+@media (max-width:900px){
+  .st-app{grid-template-columns:1fr;}
+  .st-side{height:auto;flex-direction:row;align-items:center;gap:6px;padding:10px 12px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--b-line);scrollbar-width:none;}
+  .st-side::-webkit-scrollbar{display:none;}
+  .st-side .b-logo{padding:0 8px 0 2px;font-size:19px;}
+  .st-org,.st-side h6,.st-side .st-sp,.st-me,.st-nv.st-hide-m{display:none;}
+  .st-nv{flex:none;padding:8px 12px;font-size:14px;}
+  .st-nv svg{width:18px;height:18px;}
+  .st-main{padding:20px 14px 48px;}
+  .st-head h1{font-size:28px;}
+}
+.st-nv[hidden],.st-main [hidden]{display:none!important;}

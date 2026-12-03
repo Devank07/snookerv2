@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Settings — Ballr</title>
+<meta name="theme-color" content="#FFFFFF">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ballr-ui.css?v=20261203b">
+<link rel="stylesheet" href="studio.css?v=20261203">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="tenant.js?v=20261201"></script>
+<script src="tables.js?v=20261028c"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="upbsa-auth.js?v=20261028c" data-mode="admin"></script>
+<script src="backup.js?v=20261128"></script>
+<script src="studio.js?v=20261203" defer></script>
+<style>
+/* grouped lists, like iOS Settings */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start;max-width:1120px;}
+.grp h2{margin:0 0 8px 4px;font:600 13px var(--b-font);letter-spacing:.04em;text-transform:uppercase;color:var(--b-faint);}
+.grp .note{margin:8px 4px 0;color:var(--b-faint);font-size:13px;line-height:1.45;}
+.list{background:var(--b-card);border:1px solid var(--b-line);border-radius:18px;box-shadow:var(--b-sh);overflow:hidden;}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:60px;border-top:1px solid var(--b-line);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font:inherit;color:inherit;text-decoration:none!important;}
+.row:first-child{border-top:0;}
+button.row,a.row{cursor:pointer;}
+button.row:hover,a.row:hover{background:var(--b-bg2);}
+.ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;background:var(--c,#8E8E93);}
+.ic svg{width:18px;height:18px;}
+.tx{flex:1;min-width:0;}
+.tx b{display:block;font:600 15px var(--b-font);color:var(--b-text);}
+.tx small{display:block;margin-top:2px;color:var(--b-faint);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.val{color:var(--b-faint);font-size:14px;white-space:nowrap;}
+.chev{color:var(--b-line2);font-size:20px;line-height:1;}
+.row.red .tx b{color:var(--b-bad);}
+.row .b-input{height:40px;max-width:260px;}
+.row .b-btn{min-height:36px;padding:0 14px;font-size:14px;}
+.pill{height:24px;padding:0 9px;border-radius:980px;display:inline-flex;align-items:center;font:600 12px var(--b-font);background:var(--b-good-soft);color:var(--b-good);}
+.pill.bad{background:var(--b-bad-soft);color:var(--b-bad);}
+.grid > div{min-width:0;}
+@media (max-width:980px){.grid{grid-template-columns:1fr;}}
+@media (max-width:520px){.row .b-input{max-width:150px;}}
+</style>
+</head>
+<body data-studio="settings">
+<main class="st-main">
+  <div class="st-head"><div><h1>Settings</h1><p>Your organisation, people, backups and account</p></div></div>
+
+  <div class="grid">
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <section class="grp">
+        <h2>Organisation</h2>
+        <div class="list">
+          <div class="row"><span class="ic" style="--c:#E3242B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>
+            <div class="tx"><b>Name</b><small id="org-hint">Shown on your Studio and public pages</small></div>
+            <span class="val" id="org-name">UPBSA.TV</span>
+            <form id="org-form" hidden style="display:flex;gap:8px"><input class="b-input" id="org-in" maxlength="60" aria-label="Organisation name"><button class="b-btn b-btn-primary" type="submit">Save</button></form></div>
+          <div class="row" id="plan-row" hidden><span class="ic" style="--c:#1E8E3E"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+            <div class="tx"><b>Plan</b><small id="plan-sub">–</small></div><span id="plan-pill" class="pill">–</span></div>
+          <div class="row"><span class="ic" style="--c:#0B0B0C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
+            <div class="tx"><b>Public live page</b><small id="pub-url">–</small></div><button class="b-btn b-btn-quiet" type="button" id="pub-copy">Copy link</button></div>
+        </div>
+      </section>
+
+      <section class="grp">
+        <h2>People</h2>
+        <div class="list">
+          <button class="row" type="button" id="pins"><span class="ic" style="--c:#0A84FF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <div class="tx"><b>Staff and table PINs</b><small>Who can use the Studio, and each table's 4-digit referee PIN</small></div><span class="chev">›</span></button>
+          <a class="row" href="table-cards.html" id="cards"><span class="ic" style="--c:#5E5CE6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h1M17 20h1"/></svg></span>
+            <div class="tx"><b>Print table QR cards</b><small>Referees scan the card on their table to start scoring</small></div><span class="chev">›</span></a>
+        </div>
+        <p class="note">Changing a table's PIN signs out every phone on that table straight away.</p>
+      </section>
+
+      <section class="grp">
+        <h2>Account</h2>
+        <div class="list">
+          <div class="row"><span class="ic" style="--c:#8E8E93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            <div class="tx"><b>Signed in as</b><small id="who">–</small></div></div>
+          <button class="row red" type="button" id="out"><span class="ic" style="--c:#D70015"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>
+            <div class="tx"><b>Sign out</b><small>Sign this device out of the Studio</small></div></button>
+        </div>
+      </section>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <section class="grp">
+        <h2>Screens</h2>
+        <div class="list">
+          <button class="row" type="button" id="reload"><span class="ic" style="--c:#FF9F0A"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></span>
+            <div class="tx"><b>Refresh every screen</b><small>Scoreboards and OBS overlays reload with the newest version</small></div><span class="chev">›</span></button>
+        </div>
+      </section>
+
+      <section class="grp">
+        <h2>Backups</h2>
+        <div class="list">
+          <button class="row" type="button" id="bk-dl"><span class="ic" style="--c:#30B0C7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></span>
+            <div class="tx"><b>Download a copy</b><small>Every event, player and result, saved to this device</small></div><span class="chev">›</span></button>
+          <button class="row" type="button" id="bk-snap"><span class="ic" style="--c:#30B0C7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 18a5 5 0 0 1-.5-10A7 7 0 0 1 20 9a4.5 4.5 0 0 1-1 9z"/></svg></span>
+            <div class="tx"><b>Save a copy online</b><small>The last 8 copies are kept</small></div><span class="chev">›</span></button>
+          <button class="row" type="button" id="bk-panel"><span class="ic" style="--c:#8E8E93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg></span>
+            <div class="tx"><b>Restore a copy</b><small>See saved copies and put one back</small></div><span class="chev">›</span></button>
+        </div>
+      </section>
+
+      <section class="grp">
+        <h2>Starting a new event day</h2>
+        <div class="list">
+          <div class="row"><span class="ic" style="--c:#8E8E93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg></span>
+            <div class="tx"><b>Next match number</b><small>Every match gets the next number</small></div><span class="val" id="ctr">–</span></div>
+          <button class="row red" type="button" id="reset"><span class="ic" style="--c:#D70015"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></svg></span>
+            <div class="tx"><b>Clear all matches</b><small>Live tables, schedule and results. A backup is saved first</small></div></button>
+        </div>
+        <p class="note">Events, draws and players are not touched. Clear matches only between events.</p>
+      </section>
+
+      <section class="grp" id="owner" hidden>
+        <h2>Ballr owner</h2>
+        <div class="list">
+          <a class="row" href="diagnostic.html"><span class="ic" style="--c:#0B0B0C"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+            <div class="tx"><b>System status</b><small>Database health and raw data. Only you can see this</small></div><span class="chev">›</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAxNVCaOyZvk69fqR-qTCyjbvE1gAbiBXE",
+  authDomain:"snooker-scorer-56573.firebaseapp.com",
+  databaseURL:"https://snooker-scorer-56573-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"snooker-scorer-56573",
+  storageBucket:"snooker-scorer-56573.firebasestorage.app",
+  messagingSenderId:"774218957368",
+  appId:"1:774218957368:web:3b2c9cc363c0627ab35ccd"
+});
+var db = firebase.database(), ORG = window.BALLR && BALLR.org;
+function g(id){ return document.getElementById(id); }
+function toast(t){ if(window.STUDIO && STUDIO.toast) STUDIO.toast(t); }
+function pubUrl(){ var u = new URL('bracket.html', location.href).href; return window.BALLR ? BALLR.url(u) : u; }
+g('pub-url').textContent = pubUrl().replace(/^https?:\/\//, '');
+g('pub-copy').onclick = function(){ var u = pubUrl(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function(){ toast('Public link copied'); }, function(){ prompt('Copy this link', u); }); };
+
+/* organisation name and plan (Ballr organisations only) */
+var orgRec = null;
+if(ORG){
+  g('plan-row').hidden = false;
+  db.ref('ballr/orgs/' + ORG).on('value', function(s){ orgRec = s.val() || {}; g('org-name').textContent = orgRec.name || ORG; maybeEdit(); });
+  db.ref('ballr/plans/' + ORG).on('value', function(s){ var v = s.val() || {}, left = v.until ? Math.ceil((v.until - Date.now()) / 864e5) : 0;
+    g('plan-sub').textContent = v.until ? (left > 0 ? 'Ends ' : 'Ended ') + new Date(v.until).toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' }) : 'No plan yet';
+    g('plan-pill').textContent = v.until ? (left > 0 ? (v.plan || 'Active') : 'Ended') : 'None'; g('plan-pill').className = 'pill' + (left > 0 ? '' : ' bad'); });
+} else g('org-hint').textContent = 'Your own UPBSA.TV system';
+function maybeEdit(){
+  var u = window.UA && UA.user; if(!ORG || !u || !orgRec || orgRec.owner !== u.uid) return;
+  g('org-name').hidden = true; g('org-form').hidden = false; if(document.activeElement !== g('org-in')) g('org-in').value = orgRec.name || '';
+}
+g('org-form').onsubmit = function(e){ e.preventDefault(); var n = g('org-in').value.trim(); if(!n) return;
+  db.ref('ballr/orgs/' + ORG).update({ name:n }).then(function(){ toast('Name saved'); }, function(){ toast('Couldn’t save the name'); }); };
+
+/* people */
+g('pins').onclick = function(){ if(window.UA && UA.openPinManager) UA.openPinManager(); };
+if(window.BALLR) g('cards').href = BALLR.url('table-cards.html');
+
+/* screens */
+g('reload').onclick = function(){ db.ref('settings/reload').set(Date.now()).then(function(){ toast('Every screen is reloading'); }, function(){ toast('Couldn’t send. Are you signed in as staff?'); }); };
+
+/* backups */
+g('bk-dl').onclick = function(){ toast('Preparing your copy…'); BACKUP.download().then(function(c){ toast('Saved: ' + c.events + ' events, ' + c.players + ' players, ' + c.matches + ' matches'); }, function(){ toast('Couldn’t make the copy'); }); };
+g('bk-snap').onclick = function(){ BACKUP.snapshot('Saved from Settings').then(function(){ toast('Copy saved online'); }, function(){ toast('Couldn’t save the copy'); }); };
+g('bk-panel').onclick = function(){ BACKUP.panel(); };
+
+/* new event day */
+db.ref('meta/matchCounter').on('value', function(s){ g('ctr').textContent = '#' + ((s.val() || 0) + 1); });
+g('reset').onclick = function(){
+  if(!confirm('Clear every match? Live tables, the schedule and results will be emptied. Events, draws and players stay.')) return;
+  var c = prompt('Type CLEAR to confirm', ''); if(!c || c.trim().toUpperCase() !== 'CLEAR') return;
+  toast('Saving a backup first…');
+  BACKUP.snapshot('Before clearing all matches').then(go, function(){ if(confirm('Couldn’t save a backup first. Clear anyway?')) go(); });
+  function go(){ var up = { matches:null, match_registry:null, match_history:null, results:null };
+    db.ref().update(up).then(function(){ toast('All matches cleared'); }, function(){ toast('Couldn’t clear. Are you signed in as staff?'); }); }
+};
+
+/* account */
+g('out').onclick = function(){ if(window.UA && UA.signOut) UA.signOut(); };
+function who(){ var u = window.UA && UA.user; if(!u) return; g('who').textContent = u.email || u.uid; maybeEdit();
+  if(window.STUDIO) STUDIO.isOwner().then(function(yes){ g('owner').hidden = !yes; }); }
+if(window.UA && UA.ready) who(); document.addEventListener('ua-ready', who);
+</script>
+</body>
+</html>

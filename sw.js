@@ -1,5 +1,5 @@
 // UPBSA.TV Service Worker
-const CACHE = 'upbsa-tv-v35';
+const CACHE = 'upbsa-tv-v38';
 
 // Files to cache for offline use
 const STATIC_FILES = [
@@ -16,6 +16,10 @@ const STATIC_FILES = [
   './intro.html',
   './bracket.html',
   './manager.html',
+  './room.html',
+  './settings.html',
+  './studio.css',
+  './studio.js',
   './schedule.html',
   './stats-overlay.html',
   './stats-control.html',

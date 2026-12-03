@@ -9,6 +9,7 @@
 <script src="tenant.js?v=20261201"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="upbsa-auth.js?v=20261028c" data-mode="admin"></script>
+<script src="studio.js?v=20261203"></script>
 <script src="backup.js?v=20261028h"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -539,6 +540,11 @@ function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 <script>/* a copy of everything is saved before anything destructive */
 (function(){ var names=['clearAllMatches','clearRegistry','clearHistory','resetCounter','fullTournamentReset']; names.forEach(function(n){ var LBL={"doReset": "Tournament Reset", "clearAllMatches": "Clear all matches", "clearRegistry": "Clear registry", "clearHistory": "Clear history", "resetCounter": "Reset match counter", "fullTournamentReset": "Full tournament reset"}, f=window[n]; if(typeof f!=='function'||!window.BACKUP) return;
   window[n]=function(){ var a=arguments, self=this; BACKUP.snapshot('Before '+(LBL[n]||n)).then(function(){ f.apply(self,a); }, function(){ if(confirm('Could not save a backup first. Continue anyway?')) f.apply(self,a); }); }; }); })();
+</script>
+<script>
+/* System status is for the Ballr owner only */
+document.addEventListener('ua-ready', function(){ STUDIO.isOwner().then(function(yes){ if(yes) return;
+  document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px system-ui,sans-serif;text-align:center;padding:24px"><div><h1 style="font-size:24px;margin:0 0 8px">Only the Ballr owner can open this page</h1><p style="color:#6E6E73;margin:0 0 18px">Everything you need is in the Studio.</p><a href="room.html" style="color:#E3242B;font-weight:600">Go to the Control Room</a></div></div>'; }); });
 </script>
 </body>
 </html>
