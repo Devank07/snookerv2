@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Control Room — Ballr</title>
+<meta name="theme-color" content="#F5F5F7">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ballr-ui.css?v=20261203">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="tenant.js?v=20261201"></script>
+<script src="tables.js?v=20261028c"></script>
+<script src="bracket-core.js?v=20261128"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="upbsa-auth.js?v=20261028c" data-mode="admin"></script>
+<style>
+:root{--volt:#D2F53C;--volt-ink:#0B0B0C;--live:#0B0B0C;--live2:#18181B;--live-line:rgba(255,255,255,.09);--live-dim:rgba(255,255,255,.58);--live-faint:rgba(255,255,255,.38);}
+body{min-height:100vh;}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;}
+/* sidebar */
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:20px 14px;background:var(--b-card);border-right:1px solid var(--b-line);}
+.side .b-logo{padding:4px 10px 18px;}
+.org{display:flex;align-items:center;gap:10px;margin:0 4px 14px;padding:10px 12px;border-radius:12px;background:var(--b-sunk);}
+.org i{width:30px;height:30px;border-radius:9px;background:var(--b-ink);color:var(--volt);display:flex;align-items:center;justify-content:center;font:800 13px var(--b-font);font-style:normal;}
+.org b{display:block;font:600 14px var(--b-font);}.org small{color:var(--b-faint);font-size:12px;}
+.side h6{margin:14px 12px 6px;font:600 11px var(--b-font);letter-spacing:.08em;text-transform:uppercase;color:var(--b-faint);}
+.nv{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--b-dim);font:500 15px var(--b-font);text-decoration:none!important;}
+.nv svg{width:20px;height:20px;flex:none;}
+.nv:hover{background:var(--b-sunk);color:var(--b-text);}
+.nv.on{background:var(--b-ink);color:#fff;}
+.nv.on svg{color:var(--volt);}
+.side .sp{flex:1;}
+.me{display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid var(--b-line);margin-top:8px;}
+.me i{width:34px;height:34px;border-radius:50%;background:var(--b-acc-soft);color:var(--b-acc);display:flex;align-items:center;justify-content:center;font:700 14px var(--b-font);font-style:normal;flex:none;}
+.me div{min-width:0;flex:1;}.me b{display:block;font:600 13.5px var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.me small{color:var(--b-faint);font-size:12px;}
+.me button{border:0;background:none;color:var(--b-faint);font:500 13px var(--b-font);cursor:pointer;padding:6px;}
+.me button:hover{color:var(--b-bad);}
+/* main */
+main{padding:28px 32px 56px;min-width:0;}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;margin-bottom:24px;}
+.head h1{font-size:34px;font-weight:700;letter-spacing:-.03em;}
+.head p{margin:4px 0 0;color:var(--b-faint);font-size:15px;}
+.head .sp{flex:1;}
+.head .b-btn{min-height:40px;font-size:14px;}
+.pill-live{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:980px;background:var(--live);color:#fff;font:600 13px var(--b-font);}
+.pill-live i{width:8px;height:8px;border-radius:50%;background:var(--volt);box-shadow:0 0 10px var(--volt);animation:pulse 1.6s infinite;}
+@keyframes pulse{50%{opacity:.35}}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;}
+.tile{border-radius:22px;background:var(--b-card);border:1px solid var(--b-line);box-shadow:var(--b-sh);padding:20px 22px;min-width:0;}
+.sp{grid-column:span var(--sp,12);}.s3{grid-column:span 3;}.s4{grid-column:span 4;}.s6{grid-column:span 6;}.s8{grid-column:span 8;}.s12{grid-column:span 12;}
+.k{font:600 12.5px var(--b-font);color:var(--b-faint);display:flex;align-items:center;gap:8px;}
+.big{margin-top:10px;font:italic 800 46px/1 var(--b-font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;}
+.big small{font:500 15px var(--b-font);color:var(--b-faint);letter-spacing:0;font-style:normal;margin-left:4px;}
+.sub{margin-top:8px;color:var(--b-faint);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tile.volt{background:var(--volt);border-color:var(--volt);}.tile.volt .k,.tile.volt .sub,.tile.volt .big small{color:rgba(11,11,12,.62);}.tile.volt .big{color:var(--volt-ink);}
+/* live table */
+.lt{background:var(--live);border-color:var(--live);color:#fff;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 40px rgba(0,0,0,.18);}
+.lt .top{display:flex;align-items:center;gap:10px;}
+.lt .tn{height:28px;padding:0 12px;border-radius:980px;background:var(--live2);display:inline-flex;align-items:center;font:700 13px var(--b-font);}
+.lt .lv{display:inline-flex;align-items:center;gap:6px;color:var(--volt);font:700 12px var(--b-font);letter-spacing:.06em;}
+.lt .lv i{width:7px;height:7px;border-radius:50%;background:var(--volt);animation:pulse 1.6s infinite;}
+.lt .ev{flex:1;min-width:0;text-align:right;color:var(--live-faint);font:500 12.5px var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto 64px;align-items:center;gap:14px;}
+.pr + .pr{margin-top:-4px;}
+.pr .nm{min-width:0;}
+.pr .nm b{display:flex;align-items:center;gap:8px;font:600 19px/1.2 var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pr .nm b i{width:8px;height:8px;border-radius:50%;background:var(--volt);flex:none;visibility:hidden;}
+.pr.at .nm b i{visibility:visible;}
+.pr .nm small{color:var(--live-faint);font:600 11.5px var(--b-font);letter-spacing:.04em;margin-left:16px;}
+.pr .pts{font:600 15px var(--b-font);color:var(--live-dim);font-variant-numeric:tabular-nums;}
+.pr .fr{height:52px;border-radius:14px;background:var(--live2);display:flex;align-items:center;justify-content:center;font:italic 800 32px/1 var(--b-font);font-variant-numeric:tabular-nums;}
+.pr.lead .fr{background:var(--volt);color:var(--volt-ink);}
+.meta{display:flex;flex-wrap:wrap;gap:8px;}
+.meta span{height:28px;padding:0 11px;border-radius:980px;background:var(--live2);display:inline-flex;align-items:center;gap:6px;color:var(--live-dim);font:500 12.5px var(--b-font);}
+.meta span b{color:#fff;font-weight:700;}
+.meta .brk{background:rgba(210,245,60,.14);color:var(--volt);}
+.meta .brk b{color:var(--volt);}
+.mom{border-top:1px solid var(--live-line);padding-top:12px;}
+.mom .k{color:var(--live-faint);justify-content:space-between;}
+.mom svg{display:block;width:100%;height:84px;margin-top:6px;overflow:visible;}
+.mom .none{color:var(--live-faint);font-size:12.5px;margin-top:8px;}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;}
+.acts a,.acts button{height:36px;padding:0 14px;border-radius:980px;border:1px solid var(--live-line);background:transparent;color:#fff;font:600 13px var(--b-font);display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:none!important;}
+.acts a:hover,.acts button:hover{background:var(--live2);}
+.acts .pri{background:var(--volt);color:var(--volt-ink);border-color:var(--volt);}
+.acts .pri:hover{background:#DDFA5F;}
+/* finished + free tables */
+.ft{display:flex;flex-direction:column;gap:10px;}
+.ft .top{display:flex;align-items:center;gap:10px;}
+.ft .tn{height:28px;padding:0 12px;border-radius:980px;background:var(--b-sunk);display:inline-flex;align-items:center;font:700 13px var(--b-font);}
+.ft .st{font:600 12px var(--b-font);color:var(--b-faint);}
+.ft .st.done{color:var(--b-good);}
+.ft .line{font:600 16px/1.3 var(--b-font);}
+.ft .line small{display:block;font:500 13px var(--b-font);color:var(--b-faint);margin-top:3px;}
+.ft .acts a,.ft .acts button{border-color:var(--b-line2);color:var(--b-text);}
+.ft .acts a:hover,.ft .acts button:hover{background:var(--b-sunk);}
+.ft .acts .pri{background:var(--b-ink);color:#fff;border-color:var(--b-ink);}
+/* up next + breaks lists */
+.list{display:flex;flex-direction:column;margin-top:10px;}
+.li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--b-line);}
+.li:first-child{border-top:0;}
+.li .t{font:600 13px var(--b-font);color:var(--b-faint);}
+.li .w{min-width:0;font:600 14.5px var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.li .w small{display:block;font:500 12.5px var(--b-font);color:var(--b-faint);}
+.li .r{font:italic 800 20px var(--b-font);}
+.li .tb{height:26px;padding:0 10px;border-radius:980px;background:var(--b-sunk);display:inline-flex;align-items:center;font:600 12px var(--b-font);color:var(--b-dim);}
+.empty{color:var(--b-faint);font-size:14px;padding:14px 0 4px;}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;}
+.quick.wide{grid-template-columns:repeat(4,minmax(0,1fr));}
+.quick a,.quick button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--b-sunk);border:0;color:var(--b-text);font:600 14px var(--b-font);text-align:left;cursor:pointer;text-decoration:none!important;}
+.quick a:hover,.quick button:hover{background:var(--b-line);}
+.quick svg{width:18px;height:18px;flex:none;color:var(--b-faint);}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;padding:12px 18px;border-radius:12px;background:var(--b-ink);color:#fff;font:500 14px var(--b-font);display:none;box-shadow:0 10px 30px rgba(0,0,0,.25);}
+@media (max-width:1180px){.sp{grid-column:span 6;}.s3{grid-column:span 6;}.s4{grid-column:span 6;}.s8{grid-column:span 12;}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;}
+  .side{position:sticky;z-index:20;height:auto;flex-direction:row;align-items:center;gap:6px;padding:10px 12px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--b-line);scrollbar-width:none;}
+  .side::-webkit-scrollbar{display:none;}
+  .side .b-logo{padding:0 8px 0 2px;font-size:19px;}.side .org,.side h6,.side .sp,.me{display:none;}
+  .nv{flex:none;padding:8px 12px;font-size:14px;}.nv svg{width:18px;height:18px;}
+  main{padding:20px 14px 48px;}
+  .s3,.s4,.s6,.sp{grid-column:span 12;}.quick.wide{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .head h1{font-size:28px;}
+}
+@media (max-width:520px){.s3{grid-column:span 6;}.ft.sp{grid-column:span 12;}.big{font-size:36px;}.tile{padding:16px;border-radius:18px;}.bento{gap:12px;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Main menu">
+    <a class="b-logo" href="room.html"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0B0B0C"/><circle cx="16" cy="16" r="9" fill="#D2F53C"/><circle cx="12.6" cy="12.4" r="2.6" fill="#fff" opacity=".85"/></svg>Ballr</a>
+    <div class="org"><i id="org-i">U</i><div><b id="org-n">Your organisation</b><small id="org-p">Control Room</small></div></div>
+    <h6>Match day</h6>
+    <a class="nv on" href="room.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Control Room</a>
+    <a class="nv" href="referee-hub.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Referees</a>
+    <a class="nv" href="bracket.html" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Live page</a>
+    <h6>Organise</h6>
+    <a class="nv" href="manager.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h5v4H3zM3 15h5v4H3zM16 10h5v4h-5zM8 7h4v10H8M12 12h4"/></svg>Events and draws</a>
+    <a class="nv" href="poster.html" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>QR posters</a>
+    <a class="nv" href="control.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Classic Control Room</a>
+    <span class="sp"></span>
+    <div class="me"><i id="me-i">·</i><div><b id="me-n">Signed in</b><small>Staff</small></div><button type="button" id="out">Sign out</button></div>
+  </aside>
+
+  <main>
+    <div class="head">
+      <div><h1>Control Room</h1><p id="today"></p></div>
+      <span class="sp"></span>
+      <span class="pill-live" id="livepill"><i></i><span>0 live</span></span>
+      <button class="b-btn b-btn-quiet" type="button" id="reload" title="Make every scoreboard and OBS screen load the newest version">Refresh screens</button>
+      <a class="b-btn b-btn-primary" id="pub" href="bracket.html" target="_blank" style="background:var(--b-ink)">Public page ↗</a>
+    </div>
+    <div class="bento" id="bento"><div class="tile s12 empty">Loading your tables…</div></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAxNVCaOyZvk69fqR-qTCyjbvE1gAbiBXE",
+  authDomain:"snooker-scorer-56573.firebaseapp.com",
+  databaseURL:"https://snooker-scorer-56573-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"snooker-scorer-56573",
+  storageBucket:"snooker-scorer-56573.firebasestorage.app",
+  messagingSenderId:"774218957368",
+  appId:"1:774218957368:web:3b2c9cc363c0627ab35ccd"
+});
+var db = firebase.database();
+var M = {}, TOUR = {}, REG = {}, BRK = {}, PRES = {}, BOARDKEYS = {}, ORG = {}, offset = 0, drawT = 0;
+function g(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function now(){ return Date.now() + offset; }
+function toast(t){ var e = g('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function(){ e.style.display = 'none'; }, 2400); }
+function draw(){ if(drawT) return; drawT = requestAnimationFrame(function(){ drawT = 0; render(); }); }
+function isoDay(d){ d = d || new Date(now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function hm(dt){ var d = new Date(String(dt).length > 10 ? dt : dt + 'T00:00'); if(isNaN(d)) return ''; return d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' }); }
+function last(n){ return String(n || '').trim().split(/\s+/).slice(-1)[0]; }
+
+/* ── data ── */
+db.ref('.info/serverTimeOffset').on('value', function(s){ offset = s.val() || 0; });
+db.ref('matches').on('value', function(s){ M = s.val() || {}; draw(); });
+db.ref('tournaments').on('value', function(s){ TOUR = s.val() || {}; draw(); });
+db.ref('match_registry').on('value', function(s){ REG = s.val() || {}; draw(); });
+db.ref('breaks').on('value', function(s){ BRK = s.val() || {}; draw(); });
+db.ref('presence/bracket').on('value', function(s){ PRES = s.val() || {}; draw(); });
+db.ref('secret/boardKeys').on('value', function(s){ BOARDKEYS = s.val() || {}; });
+if(window.BALLR && BALLR.org) db.ref('ballr/orgs/' + BALLR.org).on('value', function(s){ ORG = s.val() || {}; draw(); });
+if(window.BK) BK.watchResults(db, function(){ draw(); });
+setInterval(draw, 30000);
+
+function tables(){
+  var set = {}; (window.UPT ? UPT.list() : [1, 2, 3, 4]).forEach(function(n){ set[n] = 1; });
+  Object.keys(M).forEach(function(k){ var n = parseInt(String(k).replace('table-', ''), 10); if(n > 0 && M[k] && M[k].player1) set[n] = 1; });
+  return Object.keys(set).map(Number).sort(function(a, b){ return a - b; });
+}
+function state(m){ if(!m || !m.player1) return 'idle'; return m.status === 'finished' ? 'done' : 'live'; }
+
+/* every match still to be played, from the draws and the schedule (same rules as the classic Control Room) */
+function upcoming(){
+  var busy = {}, out = [], inDraw = {};
+  Object.keys(M).forEach(function(k){ var m = M[k]; if(m && m.matchId) busy[m.matchId] = 1; });
+  var real = function(x){ x = String(x || ''); return x && !/^(tbd|bye)$/i.test(x) && !/^(winner|loser|g\d+ #|rr #)/i.test(x); };
+  var add = function(o){ if(!busy[o.id] && real(o.p1) && real(o.p2)) out.push(o); };
+  if(window.BK) Object.keys(TOUR).forEach(function(tid){ var t = TOUR[tid]; if(!t || !t.draw || t.status === 'finished') return;
+    Object.keys(t.draw).forEach(function(ck){ var md; try { md = BK.model(t, ck, BK.ctx(M, REG)); } catch(e){ return; } if(!md) return;
+      md.all.forEach(function(v){ if(v.matchId) inDraw[v.matchId] = 1; if(v.status === 'pending' && v.p1 && v.p2) add({ id:v.matchId, p1:v.p1.name, p2:v.p2.name, dt:v.datetime, table:+(v.table || (REG[v.matchId] || {}).tableNumber) || 0, round:v.roundName, ev:t.name }); }); }); });
+  Object.keys(REG).forEach(function(id){ var r = REG[id]; if(r && r.status === 'pending' && !inDraw[id]) add({ id:id, p1:r.p1, p2:r.p2, dt:r.datetime, table:+r.tableNumber || 0, round:r.roundName, ev:r.tournament }); });
+  return out.sort(function(a, b){ return String(a.dt || '9').localeCompare(String(b.dt || '9')); });
+}
+
+/* ── momentum: one bar per frame, up for the first player, down for the second; the frame in play is the outlined bar ── */
+function momentum(m){
+  var log = (m.frameLog || []).slice(), p1 = m.player1 || {}, p2 = m.player2 || {}, live = m.status !== 'finished';
+  var cur = live ? { n:m.currentFrame || log.length + 1, a:+(p1.score || 0), b:+(p2.score || 0), live:true } : null;
+  var bars = log.concat(cur && (cur.a || cur.b) ? [cur] : []);
+  if(!bars.length) return '<div class="none">' + ((p1.frames || p2.frames) ? 'Frame-by-frame scores show from the next frame on.' : 'Bars appear as frames are played.') + '</div>';
+  var W = 520, H = 84, mid = H / 2, maxd = Math.max(40, Math.max.apply(null, bars.map(function(f){ return Math.abs(f.a - f.b); })));
+  var slot = Math.min(56, W / Math.max(bars.length, 9)), bw = Math.max(10, slot - 10);
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Points difference in each frame">' +
+    '<line x1="0" x2="' + W + '" y1="' + mid + '" y2="' + mid + '" stroke="rgba(255,255,255,.18)"/>';
+  bars.forEach(function(f, i){
+    var d = f.a - f.b, h = Math.max(3, Math.abs(d) / maxd * (mid - 8)), x = i * slot + 2, y = d >= 0 ? mid - h : mid;
+    var fill = f.live ? 'none' : d >= 0 ? '#D2F53C' : 'rgba(255,255,255,.75)', stroke = f.live ? (d >= 0 ? '#D2F53C' : 'rgba(255,255,255,.75)') : 'none';
+    s += '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="3" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5"' + (f.live ? ' stroke-dasharray="3 3"' : '') + '><title>Frame ' + f.n + ': ' + f.a + '–' + f.b + (f.live ? ' (in play)' : '') + '</title></rect>';
+  });
+  return s + '</svg>';
+}
+
+function liveTile(n, m){
+  var p1 = m.player1 || {}, p2 = m.player2 || {}, f1 = +(p1.frames || 0), f2 = +(p2.frames || 0), done = m.status === 'finished';
+  var brk = +(m.currentBreak || 0), at = m.turn === 2 ? 2 : 1, who = at === 1 ? p1 : p2;
+  var row = function(p, f, me){ return '<div class="pr' + (!done && at === me ? ' at' : '') + (f > (me === 1 ? f2 : f1) ? ' lead' : '') + '"><div class="nm"><b><i></i>' + esc(p.name || 'Player ' + me) + '</b>' + (p.state ? '<small>' + esc(p.state) + '</small>' : '') + '</div><span class="pts">' + (done ? '' : esc(p.score || 0) + ' pts') + '</span><span class="fr">' + f + '</span></div>'; };
+  return '<div class="tile lt s6" data-t="' + n + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="lv"><i></i>LIVE</span><span class="ev">' + esc([m.round || m.roundName, m.tournament].filter(Boolean).join(' · ')) + '</span></div>' +
+    row(p1, f1, 1) + row(p2, f2, 2) +
+    '<div class="meta"><span>Frame <b>' + esc(m.currentFrame || 1) + '</b></span><span>Best of <b>' + esc(m.bestOf || '–') + '</b></span>' + (m.reds ? '<span><b>' + esc(m.reds) + '</b> reds</span>' : '') +
+      (brk ? '<span class="brk">Break <b>' + brk + '</b> · ' + esc(last(who.name)) + '</span>' : '') + '</div>' +
+    '<div class="mom"><div class="k"><span>Momentum, frame by frame</span><span>▲ ' + esc(last(p1.name)) + ' · ▼ ' + esc(last(p2.name)) + '</span></div>' + momentum(m) + '</div>' +
+    '<div class="acts"><a class="pri" href="go.html?t=' + n + '" target="_blank">Referee remote</a><button type="button" data-board="' + n + '">Scoreboard link</button><button type="button" data-obs="' + n + '">OBS link</button></div></div>';
+}
+function freeTile(n, m, nx, sp){
+  var st = state(m), line;
+  if(st === 'done'){ var p1 = m.player1 || {}, p2 = m.player2 || {}, w = m.matchWinner === 2 ? p2 : p1, l = w === p1 ? p2 : p1;
+    line = '<div class="line">' + esc(w.name) + ' won ' + esc(Math.max(+p1.frames || 0, +p2.frames || 0)) + '–' + esc(Math.min(+p1.frames || 0, +p2.frames || 0)) + '<small>v ' + esc(l.name) + (m.tournament ? ' · ' + esc(m.tournament) : '') + '</small></div>'; }
+  else line = nx ? '<div class="line">' + esc(nx.p1) + ' v ' + esc(nx.p2) + '<small>Next' + (nx.dt ? ' · ' + esc(hm(nx.dt)) : '') + (nx.round ? ' · ' + esc(nx.round) : '') + '</small></div>' : '<div class="line" style="color:var(--b-faint)">Nothing scheduled<small>Referees can pick a match on their phone</small></div>';
+  return '<div class="tile ft sp" style="--sp:' + (sp || 3) + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="st' + (st === 'done' ? ' done' : '') + '">' + (st === 'done' ? 'Finished' : 'Free') + '</span></div>' + line +
+    '<div class="acts"><a class="pri" href="go.html?t=' + n + '" target="_blank">Remote</a><button type="button" data-board="' + n + '">Board</button></div></div>';
+}
+
+function render(){
+  var list = tables(), up = upcoming(), today = isoDay(), t0 = new Date(today + 'T00:00').getTime();
+  var lives = list.filter(function(n){ return state(M['table-' + n]) === 'live'; });
+  var nextBy = {}; up.forEach(function(o){ if(o.table && !nextBy[o.table]) nextBy[o.table] = o; });
+  var todayLeft = up.filter(function(o){ return String(o.dt || '').slice(0, 10) === today; });
+  var best = null; Object.keys(BRK).forEach(function(tk){ var b = BRK[tk] || {}; Object.keys(b).forEach(function(k){ var x = b[k]; if(x && x.v && (x.at || 0) >= t0 && (!best || +x.v > +best.v)) best = x; }); });
+  var viewers = Object.keys(PRES).length;
+  g('livepill').querySelector('span').textContent = lives.length + ' live';
+  var h = '';
+  /* the numbers */
+  h += '<div class="tile s3 volt"><div class="k">Tables live</div><div class="big">' + lives.length + '<small>of ' + list.length + '</small></div><div class="sub">' + (lives.length ? 'Live from the referee phones' : 'No match in play right now') + '</div></div>';
+  h += '<div class="tile s3"><div class="k">Matches left today</div><div class="big">' + todayLeft.length + '</div><div class="sub">' + (up.length ? up.length + ' still to play in all' : 'Nothing scheduled') + '</div></div>';
+  h += '<div class="tile s3"><div class="k">Highest break today</div><div class="big">' + (best ? esc(best.v) : '–') + '</div><div class="sub">' + (best ? esc(best.name || '') : 'From the referee phones') + '</div></div>';
+  h += '<div class="tile s3"><div class="k">Watching the live page</div><div class="big">' + viewers + '</div><div class="sub">people right now</div></div>';
+  /* live tables, then the rest */
+  lives.forEach(function(n){ h += liveTile(n, M['table-' + n]); });
+  var odd = lives.length % 2, rest = list.filter(function(n){ return state(M['table-' + n]) !== 'live'; });
+  if(odd) h += '<div class="tile s6" style="display:flex;flex-direction:column;"><div class="k">Up next</div>' + nextList(up) + '<div class="k" style="margin-top:auto;padding-top:18px">Quick actions</div><div class="quick">' + QUICK + '</div></div>';
+  /* free tables fill whole rows; "Up next" and the quick actions share what is left of the last row */
+  var fs = rest.length === 2 ? 6 : (rest.length === 1 || rest.length === 3) ? 4 : 3;
+  rest.forEach(function(n){ h += freeTile(n, M['table-' + n], nextBy[n], fs); });
+  var used = (rest.length * fs) % 12, rem = used ? 12 - used : 12;
+  var upT = function(sp){ return '<div class="tile sp" style="--sp:' + sp + '"><div class="k">Up next</div>' + nextList(up) + '</div>'; };
+  var qT = function(sp){ return '<div class="tile sp" style="--sp:' + sp + '"><div class="k">Quick actions</div><div class="quick' + (sp >= 8 ? ' wide' : '') + '">' + QUICK + '</div></div>'; };
+  if(odd) {}
+  else if(rem >= 8) h += upT(rem - 4) + qT(4);
+  else if(rem >= 6) h += upT(rem) + qT(12);
+  else h += qT(12) + upT(12);
+  g('bento').innerHTML = h;
+  var org = ORG.name || (window.BALLR && BALLR.org ? BALLR.org : 'UPBSA.TV');
+  g('org-n').textContent = org; g('org-i').textContent = String(org).charAt(0).toUpperCase();
+}
+var QUICK = '<a href="manager.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New event</a>' +
+  '<a href="referee-hub.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/></svg>Table PINs</a>' +
+  '<a href="poster.html" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>QR posters</a>' +
+  '<a href="control.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>All table tools</a>';
+function nextList(up){
+  if(!up.length) return '<div class="empty">Nothing waiting. Add matches in Events and draws.</div>';
+  return '<div class="list">' + up.slice(0, 5).map(function(o){
+    return '<div class="li"><span class="t">' + (o.dt ? esc(hm(o.dt)) : '—') + '</span><span class="w">' + esc(o.p1) + ' v ' + esc(o.p2) + '<small>' + esc([o.round, o.ev].filter(Boolean).join(' · ')) + '</small></span>' + (o.table ? '<span class="tb">Table ' + o.table + '</span>' : '<span class="tb">No table</span>') + '</div>'; }).join('') + '</div>';
+}
+
+/* ── links to copy ── */
+function abs(u){ var x = new URL(u, location.href).href; return window.BALLR ? BALLR.url(x) : x; }
+function copy(text, msg){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function(){ toast(msg); }, function(){ prompt('Copy this link', text); }); }
+function boardKey(k){
+  if(BOARDKEYS[k]) return Promise.resolve(BOARDKEYS[k]);
+  var a = new Uint8Array(18); crypto.getRandomValues(a);
+  var key = btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return db.ref('secret/boardKeys/' + k).set(key).then(function(){ BOARDKEYS[k] = key; return key; });
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest('[data-board]'); if(b){ var n = b.dataset.board; boardKey('table-' + n).then(function(key){ copy(abs('scoreboard.html?table=' + n) + '#key=' + key, 'Scoreboard link for Table ' + n + ' copied'); }, function(){ toast('Couldn’t make the link. Are you signed in as staff?'); }); return; }
+  var o = e.target.closest('[data-obs]'); if(o){ copy(abs('overlay.html?table=' + o.dataset.obs), 'OBS link for Table ' + o.dataset.obs + ' copied. Add it as a 1920×1080 browser source'); return; }
+});
+g('reload').onclick = function(){ db.ref('settings/reload').set(Date.now()).then(function(){ toast('Screens are reloading'); }, function(){ toast('Couldn’t send. Are you signed in as staff?'); }); };
+g('out').onclick = function(){ firebase.auth().signOut().then(function(){ location.href = 'login.html'; }); };
+document.addEventListener('ua-ready', function(){ var u = window.UA && UA.user; if(u){ g('me-n').textContent = u.email || 'Staff'; g('me-i').textContent = String(u.email || 'S').charAt(0).toUpperCase(); } });
+g('today').textContent = new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+</script>
+</body>
+</html>

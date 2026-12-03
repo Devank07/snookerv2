@@ -1162,6 +1162,9 @@ function doFrameWon(playerNum) {
   var s = clone();
   var pl = 'player' + playerNum;
   s[pl].frames    = (s[pl].frames || 0) + 1;
+  /* keep each frame's final score: the momentum strip and ratings are drawn from it */
+  s.frameLog = (S.frameLog || []).concat([{ n: S.currentFrame || 1, w: playerNum, a: +(S.player1.score || 0), b: +(S.player2.score || 0),
+    hb1: +(S.bestBreak1 || 0), hb2: +(S.bestBreak2 || 0), at: Date.now() }]);
   s.player1.score = 0; s.player2.score = 0;
   s.player1.currentBreak = 0; s.player2.currentBreak = 0;
   s.currentBreak  = 0; s.breakBalls = []; s.redsRemaining = s.reds || 15;
