@@ -49,7 +49,7 @@
     var t = d.createElement('div'); t.className = 'st-toast'; t.id = 'st-toast'; t.setAttribute('role', 'status'); d.body.appendChild(t);
     d.getElementById('st-out').onclick = function () { if (w.UA && UA.signOut) UA.signOut(); else firebase.auth().signOut().then(function () { location.reload(); }); };
     org(); me();
-    var on = side.querySelector('.st-nv.on'); if (on && w.innerWidth <= 900) side.scrollLeft = Math.max(0, on.offsetLeft - 80);
+    var on = side.querySelector('.st-nv.on'); if (on && w.innerWidth <= 900 && on.offsetLeft + on.offsetWidth > w.innerWidth - 16) side.scrollLeft = on.offsetLeft - 80;
   }
   S.toast = function (text) { var e = d.getElementById('st-toast'); if (!e) return; e.textContent = text; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function () { e.style.display = 'none'; }, 2600); };
 

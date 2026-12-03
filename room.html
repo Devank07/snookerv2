@@ -13,6 +13,7 @@
 <script src="tenant.js?v=20261201"></script>
 <script src="tables.js?v=20261028c"></script>
 <script src="bracket-core.js?v=20261128"></script>
+<script src="yt-live.js?v=20261028f"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="upbsa-auth.js?v=20261028c" data-mode="admin"></script>
 <script src="studio.js?v=20261203" defer></script>
@@ -99,6 +100,60 @@ body{min-height:100vh;}
   .head h1{font-size:28px;}
 }
 @media (max-width:520px){.s3{grid-column:span 6;}.ft.sp{grid-column:span 12;}.big{font-size:36px;}.tile{padding:16px;border-radius:18px;}.bento{gap:12px;}}
+
+/* status chips + alerts on a table */
+.chips{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--live-dim);font:500 12.5px var(--b-font);}
+.chips span{display:inline-flex;align-items:center;gap:6px;}
+.chips b{color:#fff;font-weight:600;}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25);flex:none;}
+.dot.ok{background:#30D158;}.dot.bad{background:#FF3B42;}
+.ft .chips{color:var(--b-faint);}.ft .chips b{color:var(--b-text);}.ft .dot{background:var(--b-line2);}.ft .dot.ok{background:#1E8E3E;}.ft .dot.bad{background:#D70015;}
+.als{display:flex;flex-direction:column;gap:6px;}
+.al{padding:9px 12px;border-radius:12px;font:600 13px/1.35 var(--b-font);background:rgba(255,159,10,.16);color:#FFC46B;}
+.al.red{background:rgba(255,59,66,.2);color:#FF8A8E;}
+.ft .al{background:#FFF4E0;color:#8A5200;}.ft .al.red{background:var(--b-bad-soft);color:var(--b-bad);}
+.lt.al-red{box-shadow:0 0 0 2px #FF3B42,0 18px 40px rgba(0,0,0,.18);}
+.ft.al-red{box-shadow:0 0 0 2px #D70015,var(--b-sh);}
+.pill-al{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:980px;background:var(--b-bad-soft);color:var(--b-bad);font:600 13px var(--b-font);border:0;cursor:pointer;}
+.acts .more{width:36px;padding:0;justify-content:center;font-size:18px;line-height:1;}
+/* little menu */
+.menu{position:fixed;z-index:70;min-width:250px;padding:6px;border-radius:14px;background:var(--b-card);border:1px solid var(--b-line);box-shadow:var(--b-sh-lg);}
+.menu h5{margin:6px 10px 4px;font:600 11px var(--b-font);letter-spacing:.06em;text-transform:uppercase;color:var(--b-faint);}
+.menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:9px;background:none;text-align:left;font:500 14px var(--b-font);color:var(--b-text);cursor:pointer;}
+.menu button small{display:block;color:var(--b-faint);font-size:12px;}
+.menu button:hover{background:var(--b-sunk);}
+.menu button.red{color:var(--b-bad);}
+.menu hr{border:0;border-top:1px solid var(--b-line);margin:5px 4px;}
+/* start-a-match sheet */
+.sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;padding:16px;}
+.sheet[hidden]{display:none;}
+.sh-box{width:min(560px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--b-card);border-radius:22px;box-shadow:var(--b-sh-lg);overflow:hidden;}
+.sh-hd{display:flex;align-items:center;gap:12px;padding:18px 20px 12px;}
+.sh-hd h2{margin:0;font-size:20px;flex:1;}
+.sh-hd button{border:0;background:var(--b-sunk);width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--b-dim);}
+.sh-body{padding:0 20px;overflow:auto;}
+.sh-body .b-input{height:42px;margin-bottom:10px;}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:11px 12px;border:1px solid var(--b-line);border-radius:12px;background:none;text-align:left;cursor:pointer;margin-bottom:8px;font:inherit;color:inherit;}
+.pick b{display:block;font:600 14.5px var(--b-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pick small{display:block;color:var(--b-faint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pick.on{border-color:var(--volt);box-shadow:0 0 0 3px var(--red-soft);}
+.pick[disabled]{opacity:.5;cursor:not-allowed;}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px;}
+.tchips button{height:38px;min-width:56px;padding:0 12px;border-radius:10px;border:1px solid var(--b-line2);background:var(--b-card);font:600 14px var(--b-font);cursor:pointer;color:var(--b-text);}
+.tchips button.on{background:var(--volt);border-color:var(--volt);color:#fff;}
+.tchips button.busy{color:var(--b-faint);}
+.sh-lbl{margin:8px 0 6px;font:600 13px var(--b-font);color:var(--b-dim);}
+.sh-ft{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:14px 20px 18px;border-top:1px solid var(--b-line);}
+.sh-ft .note{flex:1;color:var(--b-faint);font-size:13px;}
+.li .go{height:28px;padding:0 11px;border-radius:980px;border:1px solid var(--b-line2);background:none;font:600 12.5px var(--b-font);cursor:pointer;color:var(--b-text);}
+.li .go:hover{border-color:var(--volt);color:var(--volt);}
+.li.res{grid-template-columns:56px minmax(0,1fr) auto;}
+.li .sc{font:700 15px var(--b-font);font-variant-numeric:tabular-nums;}
+.sumtxt{margin:10px 0 0;color:var(--b-dim);font-size:14px;line-height:1.5;}
+.sumnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;}
+.sumnums div{padding:12px;border-radius:14px;background:var(--b-sunk);}
+.sumnums b{display:block;font:800 24px/1 var(--b-font);}
+.sumnums span{color:var(--b-faint);font-size:12px;}
 </style>
 </head>
 <body data-studio="room">
@@ -108,12 +163,19 @@ body{min-height:100vh;}
     <div class="head">
       <div><h1>Control Room</h1><p id="today"></p></div>
       <span class="sp"></span>
+      <button class="pill-al" type="button" id="alpill" hidden></button>
       <span class="pill-live" id="livepill"><i></i><span>0 live</span></span>
       <button class="b-btn b-btn-quiet" type="button" id="reload" title="Make every scoreboard and OBS screen load the newest version">Refresh screens</button>
       <a class="b-btn b-btn-primary" id="pub" href="bracket.html" target="_blank" style="background:var(--b-ink)">Public page ↗</a>
     </div>
     <div class="bento" id="bento"><div class="tile s12 empty">Loading your tables…</div></div>
   </main>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="sh-box">
+  <div class="sh-hd"><h2 id="sh-t">Start a match</h2><button type="button" id="sh-x" aria-label="Close">×</button></div>
+  <div class="sh-body"><input class="b-input" id="sh-q" placeholder="Find a player or round" aria-label="Find a match"><div id="sh-list"></div>
+    <div class="sh-lbl">Table</div><div class="tchips" id="sh-tables"></div></div>
+  <div class="sh-ft"><span class="note" id="sh-note">Pick a match and a table</span><button class="b-btn b-btn-quiet" type="button" id="sh-cancel">Cancel</button><button class="b-btn b-btn-primary" type="button" id="sh-go" disabled>Start match</button></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 firebase.initializeApp({
@@ -126,26 +188,44 @@ firebase.initializeApp({
   appId:"1:774218957368:web:3b2c9cc363c0627ab35ccd"
 });
 var db = firebase.database();
-var M = {}, TOUR = {}, REG = {}, BRK = {}, PRES = {}, BOARDKEYS = {}, ORG = {}, offset = 0, drawT = 0;
+var M = {}, TOUR = {}, REG = {}, BRK = {}, PRES = {}, BOARDKEYS = {}, offset = 0, drawT = 0;
+var REF = {}, BAT = {}, SEEN = {}, PINS = {}, YTA = {}, YTM = {}, changed = {}, sig = {}, opened = Date.now();
+var REF_OK = 75e3, REF_ALERT = 120e3, SCREEN_OK = 60e3, QUIET = 10 * 60e3;
 function g(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
 function now(){ return Date.now() + offset; }
-function toast(t){ var e = g('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function(){ e.style.display = 'none'; }, 2400); }
+function toast(t){ var e = g('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(function(){ e.style.display = 'none'; }, 2600); }
 function draw(){ if(drawT) return; drawT = requestAnimationFrame(function(){ drawT = 0; render(); }); }
 function isoDay(d){ d = d || new Date(now()); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function hm(dt){ var d = new Date(String(dt).length > 10 ? dt : dt + 'T00:00'); if(isNaN(d)) return ''; return d.toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' }); }
 function last(n){ return String(n || '').trim().split(/\s+/).slice(-1)[0]; }
+function mins(ms){ var m = Math.round(ms / 60000); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+function ago(ms){ var s = Math.max(0, Math.round(ms / 1000)); if(s < 60) return s + ' s'; var m = Math.round(s / 60); if(m < 60) return m + ' min'; var h = Math.round(m / 60); return h < 48 ? h + ' h' : Math.round(h / 24) + ' days'; }
 
 /* ── data ── */
 db.ref('.info/serverTimeOffset').on('value', function(s){ offset = s.val() || 0; });
-db.ref('matches').on('value', function(s){ M = s.val() || {}; draw(); });
+db.ref('matches').on('value', function(s){
+  M = s.val() || {};
+  Object.keys(M).forEach(function(k){ var m = M[k] || {}, p1 = m.player1 || {}, p2 = m.player2 || {};
+    var x = [p1.score, p2.score, p1.frames, p2.frames, m.currentBreak, m.turn, m.status, m.currentFrame].join('|');
+    if(sig[k] !== undefined && sig[k] !== x) changed[k] = now(); sig[k] = x; });
+  draw();
+});
 db.ref('tournaments').on('value', function(s){ TOUR = s.val() || {}; draw(); });
 db.ref('match_registry').on('value', function(s){ REG = s.val() || {}; draw(); });
 db.ref('breaks').on('value', function(s){ BRK = s.val() || {}; draw(); });
 db.ref('presence/bracket').on('value', function(s){ PRES = s.val() || {}; draw(); });
 db.ref('secret/boardKeys').on('value', function(s){ BOARDKEYS = s.val() || {}; });
-if(window.BK) BK.watchResults(db, function(){ draw(); });
-setInterval(draw, 30000);
+db.ref('refSeen').on('value', function(s){ REF = s.val() || {}; draw(); });
+db.ref('refBat').on('value', function(s){ BAT = s.val() || {}; draw(); });
+db.ref('seen').on('value', function(s){ SEEN = s.val() || {}; draw(); });
+db.ref('secret/pins').on('value', function(s){ PINS = s.val() || {}; draw(); });
+db.ref('live/youtube').on('value', function(s){ YTA = s.val() || {}; draw(); });
+db.ref('live/streams').on('value', function(s){ YTM = s.val() || {}; draw(); });
+if(window.BK){ BK.watchResults(db, function(){ draw(); }); if(BK.autoSync) BK.autoSync(db); }   /* keeps brackets moving: winners go through, schedule names fill in */
+if(window.YT && YT.poll) YT.poll(db, function(){});                                              /* finds the live streams on your YouTube channel */
+if(window.UPT && UPT.on) UPT.on(draw);
+setInterval(draw, 15000);
 
 function tables(){
   var set = {}; (window.UPT ? UPT.list() : [1, 2, 3, 4]).forEach(function(n){ set[n] = 1; });
@@ -153,93 +233,238 @@ function tables(){
   return Object.keys(set).map(Number).sort(function(a, b){ return a - b; });
 }
 function state(m){ if(!m || !m.player1) return 'idle'; return m.status === 'finished' ? 'done' : 'live'; }
+function tourOf(name){ var hit = null; Object.keys(TOUR).some(function(k){ var t = TOUR[k]; if(t && t.name === name){ hit = t; return true; } }); return hit; }
 
 /* every match still to be played, from the draws and the schedule (same rules as the classic Control Room) */
 function upcoming(){
   var busy = {}, out = [], inDraw = {};
   Object.keys(M).forEach(function(k){ var m = M[k]; if(m && m.matchId) busy[m.matchId] = 1; });
   var real = function(x){ x = String(x || ''); return x && !/^(tbd|bye)$/i.test(x) && !/^(winner|loser|g\d+ #|rr #)/i.test(x); };
-  var add = function(o){ if(!busy[o.id] && real(o.p1) && real(o.p2)) out.push(o); };
+  var add = function(o){ if(o.id && !busy[o.id] && real(o.p1) && real(o.p2)) out.push(o); };
   if(window.BK) Object.keys(TOUR).forEach(function(tid){ var t = TOUR[tid]; if(!t || !t.draw || t.status === 'finished') return;
     Object.keys(t.draw).forEach(function(ck){ var md; try { md = BK.model(t, ck, BK.ctx(M, REG)); } catch(e){ return; } if(!md) return;
-      md.all.forEach(function(v){ if(v.matchId) inDraw[v.matchId] = 1; if(v.status === 'pending' && v.p1 && v.p2) add({ id:v.matchId, p1:v.p1.name, p2:v.p2.name, dt:v.datetime, table:+(v.table || (REG[v.matchId] || {}).tableNumber) || 0, round:v.roundName, ev:t.name }); }); }); });
-  Object.keys(REG).forEach(function(id){ var r = REG[id]; if(r && r.status === 'pending' && !inDraw[id]) add({ id:id, p1:r.p1, p2:r.p2, dt:r.datetime, table:+r.tableNumber || 0, round:r.roundName, ev:r.tournament }); });
+      md.all.forEach(function(v){ if(v.matchId) inDraw[v.matchId] = 1; if(v.status === 'pending' && v.p1 && v.p2) add({ id:v.matchId, p1:v.p1.name, p2:v.p2.name, p1s:v.p1.state, p2s:v.p2.state, dt:v.datetime, table:+(v.table || (REG[v.matchId] || {}).tableNumber) || 0, round:v.roundName, ev:t.name, bo:v.bo, sport:t.sport, reds:t.reds }); }); }); });
+  Object.keys(REG).forEach(function(id){ var r = REG[id]; if(r && r.status === 'pending' && !inDraw[id]){ var t = tourOf(r.tournament) || {}; add({ id:id, p1:r.p1, p2:r.p2, p1s:r.p1state, p2s:r.p2state, dt:r.datetime, table:+r.tableNumber || 0, round:r.roundName, ev:r.tournament, bo:r.bestOf, sport:r.sport || t.sport, reds:t.reds }); } });
   return out.sort(function(a, b){ return String(a.dt || '9').localeCompare(String(b.dt || '9')); });
 }
 
-function liveTile(n, m){
-  var p1 = m.player1 || {}, p2 = m.player2 || {}, f1 = +(p1.frames || 0), f2 = +(p2.frames || 0), done = m.status === 'finished';
-  var brk = +(m.currentBreak || 0), at = m.turn === 2 ? 2 : 1, who = at === 1 ? p1 : p2;
-  var row = function(p, f, me){ return '<div class="pr' + (!done && at === me ? ' at' : '') + (f > (me === 1 ? f2 : f1) ? ' lead' : '') + '"><div class="nm"><b><i></i>' + esc(p.name || 'Player ' + me) + '</b>' + (p.state ? '<small>' + esc(p.state) + '</small>' : '') + '</div><span class="pts">' + (done ? '' : esc(p.score || 0) + ' pts') + '</span><span class="fr">' + f + '</span></div>'; };
-  return '<div class="tile lt s6" data-t="' + n + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="lv"><i></i>LIVE</span><span class="ev">' + esc([m.round || m.roundName, m.tournament].filter(Boolean).join(' · ')) + '</span></div>' +
-    row(p1, f1, 1) + row(p2, f2, 2) +
-    '<div class="meta"><span>Frame <b>' + esc(m.currentFrame || 1) + '</b></span><span>Best of <b>' + esc(m.bestOf || '–') + '</b></span>' + (m.reds ? '<span><b>' + esc(m.reds) + '</b> reds</span>' : '') +
-      (brk ? '<span class="brk">Break <b>' + brk + '</b> · ' + esc(last(who.name)) + '</span>' : '') + '</div>' +
-    '<div class="acts"><a class="pri" href="go.html?t=' + n + '" target="_blank">Referee remote</a><button type="button" data-board="' + n + '">Scoreboard link</button><button type="button" data-obs="' + n + '">OBS link</button></div></div>';
+/* ── health of a table: referee phone, battery, screens ── */
+function lastRef(k){ var r = REF[k] || {}, best = 0, phones = 0, t = now(); Object.keys(r).forEach(function(u){ if(r[u] > best) best = r[u]; if(t - r[u] < REF_OK) phones++; }); return { at:best, phones:phones }; }
+function battery(k){ var b = BAT[k] || {}, best = null; Object.keys(b).forEach(function(u){ var x = b[u]; if(x && x.at && now() - x.at < 5 * 60e3 && (!best || x.at > best.at)) best = x; }); return best; }
+function health(n){
+  var k = 'table-' + n, m = M[k], st = state(m), t = now(), rf = lastRef(k), sn = SEEN[k] || {}, bt = battery(k), al = [];
+  var refOn = rf.at && t - rf.at < REF_OK, obsOn = sn.obs && t - sn.obs < SCREEN_OK, brdOn = sn.board && t - sn.board < SCREEN_OK;
+  if(st === 'live'){
+    if(!refOn && (!rf.at || t - rf.at > REF_ALERT)) al.push(['red', rf.at ? 'Referee phone offline for ' + ago(t - rf.at) : 'No referee phone has connected']);
+    if(bt && !bt.c && bt.l <= 20) al.push([bt.l <= 10 ? 'red' : 'amber', 'Referee phone battery ' + bt.l + '%. Send a charger']);
+    var since = changed[k] || opened; if(t - since > QUIET) al.push(['amber', 'Score hasn’t moved for ' + ago(t - since) + (changed[k] ? '' : '+')]);
+  }
+  if(!PINS[k] && st !== 'done') al.push(['amber', 'No referee PIN set for this table']);
+  var chips = '<div class="chips"><span><i class="dot ' + (refOn ? 'ok' : st === 'live' ? 'bad' : '') + '"></i><b>Referee</b>' + (refOn ? (rf.phones > 1 ? rf.phones + ' phones' : 'online') : rf.at ? ago(t - rf.at) + ' ago' : 'not connected') + '</span>' +
+    (bt ? '<span><b>' + bt.l + '%</b>' + (bt.c ? ' charging' : ' battery') + '</span>' : '') +
+    '<span><i class="dot ' + (obsOn ? 'ok' : '') + '"></i><b>OBS</b>' + (obsOn ? 'on air' : 'off') + '</span>' +
+    '<span><i class="dot ' + (brdOn ? 'ok' : '') + '"></i><b>Board</b>' + (brdOn ? 'showing' : 'off') + '</span>' +
+    (ytFor(n) ? '<span><b>YouTube</b>live</span>' : '') + '</div>';
+  return { al:al, red:al.some(function(x){ return x[0] === 'red'; }), chips:chips,
+    alerts:al.length ? '<div class="als">' + al.map(function(x){ return '<div class="al ' + x[0] + '">' + esc(x[1]) + '</div>'; }).join('') + '</div>' : '' };
 }
-function freeTile(n, m, nx, sp){
-  var st = state(m), line;
+function ytFor(n){ var k = 'table-' + n; if(YTM[k] && YTM[k].id) return { id:YTM[k].id, manual:true }; var hit = null; ((YTA && YTA.live) || []).forEach(function(x){ if(!hit && window.YT && (x.table || YT.tableOf(x.title)) === n) hit = x; }); return hit; }
+
+/* ── tiles ── */
+function liveTile(n, m, H){
+  var p1 = m.player1 || {}, p2 = m.player2 || {}, f1 = +(p1.frames || 0), f2 = +(p2.frames || 0);
+  var brk = +(m.currentBreak || 0), at = m.turn === 2 ? 2 : 1, who = at === 1 ? p1 : p2;
+  var row = function(p, f, me){ return '<div class="pr' + (at === me ? ' at' : '') + (f > (me === 1 ? f2 : f1) ? ' lead' : '') + '"><div class="nm"><b><i></i>' + esc(p.name || 'Player ' + me) + '</b>' + (p.state ? '<small>' + esc(p.state) + '</small>' : '') + '</div><span class="pts">' + esc(p.score || 0) + ' pts</span><span class="fr">' + f + '</span></div>'; };
+  return '<div class="tile lt s6' + (H.red ? ' al-red' : '') + '" data-t="' + n + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="lv"><i></i>LIVE</span><span class="ev">' + esc([m.round || m.roundName, m.tournament].filter(Boolean).join(' · ')) + '</span></div>' +
+    H.alerts + row(p1, f1, 1) + row(p2, f2, 2) +
+    '<div class="meta"><span>Frame <b>' + esc(m.currentFrame || 1) + '</b></span><span>Best of <b>' + esc(m.bestOf || '–') + '</b></span>' + (m.reds ? '<span><b>' + esc(m.reds) + '</b> reds</span>' : '') +
+      (brk ? '<span class="brk">Break <b>' + brk + '</b> · ' + esc(last(who.name)) + '</span>' : '') + '</div>' + H.chips +
+    '<div class="acts"><a class="pri" href="' + abs('go.html?t=' + n) + '" target="_blank">Referee remote</a><button type="button" data-board="' + n + '">Scoreboard link</button><button type="button" data-obs="' + n + '">OBS link</button><button type="button" class="more" data-more="' + n + '" aria-label="More for Table ' + n + '">⋯</button></div></div>';
+}
+function freeTile(n, m, nx, sp, H){
+  var st = state(m), line, acts;
   if(st === 'done'){ var p1 = m.player1 || {}, p2 = m.player2 || {}, w = m.matchWinner === 2 ? p2 : p1, l = w === p1 ? p2 : p1;
-    line = '<div class="line">' + esc(w.name) + ' won ' + esc(Math.max(+p1.frames || 0, +p2.frames || 0)) + '–' + esc(Math.min(+p1.frames || 0, +p2.frames || 0)) + '<small>v ' + esc(l.name) + (m.tournament ? ' · ' + esc(m.tournament) : '') + '</small></div>'; }
-  else line = nx ? '<div class="line">' + esc(nx.p1) + ' v ' + esc(nx.p2) + '<small>Next' + (nx.dt ? ' · ' + esc(hm(nx.dt)) : '') + (nx.round ? ' · ' + esc(nx.round) : '') + '</small></div>' : '<div class="line" style="color:var(--b-faint)">Nothing scheduled<small>Referees can pick a match on their phone</small></div>';
-  return '<div class="tile ft sp" style="--sp:' + (sp || 3) + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="st' + (st === 'done' ? ' done' : '') + '">' + (st === 'done' ? 'Finished' : 'Free') + '</span></div>' + line +
-    '<div class="acts"><a class="pri" href="go.html?t=' + n + '" target="_blank">Remote</a><button type="button" data-board="' + n + '">Board</button></div></div>';
+    line = '<div class="line">' + esc(w.name) + ' won ' + esc(Math.max(+p1.frames || 0, +p2.frames || 0)) + '–' + esc(Math.min(+p1.frames || 0, +p2.frames || 0)) + '<small>v ' + esc(l.name) + (m.tournament ? ' · ' + esc(m.tournament) : '') + '</small></div>';
+    acts = '<button type="button" class="pri" data-clear="' + n + '">Clear table</button><button type="button" data-load="' + n + '">Next match</button>'; }
+  else { line = nx ? '<div class="line">' + esc(nx.p1) + ' v ' + esc(nx.p2) + '<small>Next' + (nx.dt ? ' · ' + esc(hm(nx.dt)) : '') + (nx.round ? ' · ' + esc(nx.round) : '') + '</small></div>' : '<div class="line" style="color:var(--b-faint)">Nothing scheduled<small>Start a match, or a referee picks one on their phone</small></div>';
+    acts = '<button type="button" class="pri" data-load="' + n + '"' + (nx ? ' data-mid="' + esc(nx.id) + '"' : '') + '>Start match</button><a href="' + abs('go.html?t=' + n) + '" target="_blank">Remote</a>'; }
+  return '<div class="tile ft sp' + (H.red ? ' al-red' : '') + '" style="--sp:' + (sp || 3) + '"><div class="top"><span class="tn">Table ' + n + '</span><span class="st' + (st === 'done' ? ' done' : '') + '">' + (st === 'done' ? 'Finished' : 'Free') + '</span></div>' + line + H.alerts + H.chips +
+    '<div class="acts">' + acts + '<button type="button" class="more" data-more="' + n + '" aria-label="More for Table ' + n + '">⋯</button></div></div>';
 }
 
+/* ── today so far: results and numbers ── */
+function today(){
+  var t0 = new Date(isoDay() + 'T00:00').getTime(), res = [], frames = 0, durs = [], all = [];
+  Object.keys(REG).forEach(function(id){ var r = REG[id] || {}; if(r.status !== 'finished' || (r.endTime || 0) < t0) return;
+    res.push(r); frames += (+r.p1frames || 0) + (+r.p2frames || 0);
+    if(r.startTime && r.endTime > r.startTime && r.endTime - r.startTime < 8 * 3600e3) durs.push(r.endTime - r.startTime); });
+  res.sort(function(a, b){ return (b.endTime || 0) - (a.endTime || 0); });
+  Object.keys(BRK).forEach(function(tk){ var b = BRK[tk] || {}; Object.keys(b).forEach(function(id){ var x = b[id]; if(x && x.v && (x.at || 0) >= t0) all.push(x); }); });
+  Object.keys(M).forEach(function(k){ var m = M[k]; if(m && m.player1 && m.status !== 'finished' && (m.currentBreak || 0) >= 10){ var p = (m.breakPlayer || m.turn) === 2 ? m.player2 : m.player1; all.push({ v:m.currentBreak, name:(p && p.name) || '', live:true }); } });
+  all.sort(function(a, b){ return b.v - a.v; });
+  return { res:res, frames:frames, avg:durs.length ? durs.reduce(function(a, b){ return a + b; }, 0) / durs.length : 0, top:all[0] || null,
+    cent:all.filter(function(x){ return x.v >= 100; }), fifty:all.filter(function(x){ return x.v >= 50; }).length };
+}
+function summaryText(T){
+  var t = 'So far today: ' + T.res.length + ' match' + (T.res.length === 1 ? '' : 'es') + ' played' + (T.frames ? ', ' + T.frames + ' frames' : '') + '.';
+  if(T.top) t += ' Highest break ' + T.top.v + ' by ' + T.top.name + (T.top.live ? ' (still at the table)' : '') + '.';
+  t += ' ' + (T.cent.length ? T.cent.length + ' centur' + (T.cent.length === 1 ? 'y' : 'ies') : 'No centuries yet') + (T.fifty ? ', ' + T.fifty + ' breaks of 50 or more' : '') + '.';
+  if(T.avg) t += ' Average match ' + mins(T.avg) + '.';
+  return t;
+}
+
+var LASTSUM = '';
 function render(){
-  var list = tables(), up = upcoming(), today = isoDay(), t0 = new Date(today + 'T00:00').getTime();
+  var list = tables(), up = upcoming(), day = isoDay(), T = today();
   var lives = list.filter(function(n){ return state(M['table-' + n]) === 'live'; });
   var nextBy = {}; up.forEach(function(o){ if(o.table && !nextBy[o.table]) nextBy[o.table] = o; });
-  var todayLeft = up.filter(function(o){ return String(o.dt || '').slice(0, 10) === today; });
-  var best = null; Object.keys(BRK).forEach(function(tk){ var b = BRK[tk] || {}; Object.keys(b).forEach(function(k){ var x = b[k]; if(x && x.v && (x.at || 0) >= t0 && (!best || +x.v > +best.v)) best = x; }); });
-  var viewers = Object.keys(PRES).length;
+  var todayLeft = up.filter(function(o){ return String(o.dt || '').slice(0, 10) === day; });
+  var HS = {}, nAl = 0; list.forEach(function(n){ HS[n] = health(n); nAl += HS[n].al.length ? 1 : 0; });
   g('livepill').querySelector('span').textContent = lives.length + ' live';
+  var ap = g('alpill'); ap.hidden = !nAl; ap.textContent = nAl + (nAl === 1 ? ' table needs' : ' tables need') + ' attention';
   var h = '';
-  /* the numbers */
   h += '<div class="tile s3 volt"><div class="k">Tables live</div><div class="big">' + lives.length + '<small>of ' + list.length + '</small></div><div class="sub">' + (lives.length ? 'Live from the referee phones' : 'No match in play right now') + '</div></div>';
   h += '<div class="tile s3"><div class="k">Matches left today</div><div class="big">' + todayLeft.length + '</div><div class="sub">' + (up.length ? up.length + ' still to play in all' : 'Nothing scheduled') + '</div></div>';
-  h += '<div class="tile s3"><div class="k">Highest break today</div><div class="big">' + (best ? esc(best.v) : '–') + '</div><div class="sub">' + (best ? esc(best.name || '') : 'From the referee phones') + '</div></div>';
-  h += '<div class="tile s3 inkt"><div class="k">Watching the live page</div><div class="big">' + viewers + '</div><div class="sub">people right now</div></div>';
-  /* live tables, then the rest */
-  lives.forEach(function(n){ h += liveTile(n, M['table-' + n]); });
+  h += '<div class="tile s3"><div class="k">Highest break today</div><div class="big">' + (T.top ? esc(T.top.v) : '–') + '</div><div class="sub">' + (T.top ? esc(T.top.name || '') + (T.top.live ? ' · still going' : '') : 'From the referee phones') + '</div></div>';
+  h += '<div class="tile s3 inkt"><div class="k">Watching the live page</div><div class="big">' + Object.keys(PRES).length + '</div><div class="sub">people right now</div></div>';
+  lives.forEach(function(n){ h += liveTile(n, M['table-' + n], HS[n]); });
   var odd = lives.length % 2, rest = list.filter(function(n){ return state(M['table-' + n]) !== 'live'; });
   if(odd) h += '<div class="tile s6" style="display:flex;flex-direction:column;"><div class="k">Up next</div>' + nextList(up) + '<div class="k" style="margin-top:auto;padding-top:18px">Quick actions</div><div class="quick">' + QUICK + '</div></div>';
-  /* free tables fill whole rows; "Up next" and the quick actions share what is left of the last row */
   var fs = rest.length === 2 ? 6 : (rest.length === 1 || rest.length === 3) ? 4 : 3;
-  rest.forEach(function(n){ h += freeTile(n, M['table-' + n], nextBy[n], fs); });
+  rest.forEach(function(n){ h += freeTile(n, M['table-' + n], nextBy[n], fs, HS[n]); });
   var used = (rest.length * fs) % 12, rem = used ? 12 - used : 12;
   var upT = function(sp){ return '<div class="tile sp" style="--sp:' + sp + '"><div class="k">Up next</div>' + nextList(up) + '</div>'; };
   var qT = function(sp){ return '<div class="tile sp" style="--sp:' + sp + '"><div class="k">Quick actions</div><div class="quick' + (sp >= 8 ? ' wide' : '') + '">' + QUICK + '</div></div>'; };
-  if(odd) {}
-  else if(rem >= 8) h += upT(rem - 4) + qT(4);
-  else if(rem >= 6) h += upT(rem) + qT(12);
-  else h += qT(12) + upT(12);
+  if(!odd){ if(rem >= 8) h += upT(rem - 4) + qT(4); else if(rem >= 6) h += upT(rem) + qT(12); else h += qT(12) + upT(12); }
+  /* today's results + numbers */
+  LASTSUM = summaryText(T);
+  h += '<div class="tile s8"><div class="k">Results today</div>' + (T.res.length ? '<div class="list">' + T.res.slice(0, 6).map(function(r){
+      var a = +r.p1frames || 0, b = +r.p2frames || 0, w1 = a >= b;
+      return '<div class="li res"><span class="t">' + (r.endTime ? esc(new Date(r.endTime).toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' })) : '') + '</span><span class="w">' + (w1 ? '<b>' + esc(r.p1) + '</b>' : esc(r.p1)) + ' v ' + (w1 ? esc(r.p2) : '<b>' + esc(r.p2) + '</b>') + '<small>' + esc([r.roundName, r.tournament].filter(Boolean).join(' · ')) + '</small></span><span class="sc">' + a + '–' + b + '</span></div>'; }).join('') + '</div>'
+      : '<div class="empty">No finished matches yet today.</div>') + '</div>';
+  h += '<div class="tile s4"><div class="k" style="justify-content:space-between">Today so far<button class="b-btn b-btn-quiet" type="button" id="copysum" style="min-height:30px;padding:0 12px;font-size:13px">Copy for commentary</button></div>' +
+    '<div class="sumnums"><div><b>' + T.res.length + '</b><span>matches</span></div><div><b>' + T.frames + '</b><span>frames</span></div><div><b>' + T.cent.length + '</b><span>centuries</span></div></div>' +
+    '<p class="sumtxt">' + esc(LASTSUM) + '</p></div>';
   g('bento').innerHTML = h;
 }
 var QUICK = '<a href="manager.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New event</a>' +
-  '<a href="referee-hub.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/></svg>Table PINs</a>' +
+  '<button type="button" data-load="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Start a match</button>' +
   '<a href="poster.html" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>QR posters</a>' +
-  '<a href="control.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>All table tools</a>';
+  '<a href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Table PINs</a>';
 function nextList(up){
-  if(!up.length) return '<div class="empty">Nothing waiting. Add matches in Events and draws.</div>';
+  if(!up.length) return '<div class="empty">Nothing waiting. Add matches in Events.</div>';
   return '<div class="list">' + up.slice(0, 5).map(function(o){
-    return '<div class="li"><span class="t">' + (o.dt ? esc(hm(o.dt)) : '—') + '</span><span class="w">' + esc(o.p1) + ' v ' + esc(o.p2) + '<small>' + esc([o.round, o.ev].filter(Boolean).join(' · ')) + '</small></span>' + (o.table ? '<span class="tb">Table ' + o.table + '</span>' : '<span class="tb">No table</span>') + '</div>'; }).join('') + '</div>';
+    return '<div class="li"><span class="t">' + (o.dt ? esc(hm(o.dt)) : '—') + '</span><span class="w">' + esc(o.p1) + ' v ' + esc(o.p2) + '<small>' + esc([o.table ? 'Table ' + o.table : 'No table yet', o.round, o.ev].filter(Boolean).join(' · ')) + '</small></span><button type="button" class="go" data-load="' + (o.table || 0) + '" data-mid="' + esc(o.id) + '">Start</button></div>'; }).join('') + '</div>';
 }
 
 /* ── links to copy ── */
 function abs(u){ var x = new URL(u, location.href).href; return window.BALLR ? BALLR.url(x) : x; }
-function copy(text, msg){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function(){ toast(msg); }, function(){ prompt('Copy this link', text); }); }
+function copy(text, msg){ (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function(){ toast(msg); }, function(){ prompt('Copy this', text); }); }
 function boardKey(k){
   if(BOARDKEYS[k]) return Promise.resolve(BOARDKEYS[k]);
   var a = new Uint8Array(18); crypto.getRandomValues(a);
   var key = btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return db.ref('secret/boardKeys/' + k).set(key).then(function(){ BOARDKEYS[k] = key; return key; });
 }
+function boardUrl(n){ return boardKey('table-' + n).then(function(key){ return abs('scoreboard.html?table=' + n) + '#key=' + key; }); }
+
+/* ── table actions ── */
+function clearTable(n){
+  var k = 'table-' + n, m = M[k]; if(!m) return Promise.resolve();
+  var live = m.status !== 'finished', p1 = m.player1 || {}, p2 = m.player2 || {}, up = {}, t = Date.now(), hk = db.ref('match_history').push().key;
+  up['match_history/' + hk] = { matchId:m.matchId || '', tableNumber:n, tournament:m.tournament || '', sport:m.sport || 'snooker',
+    p1:p1.name || '', p1state:p1.state || '', p1frames:p1.frames || 0, p2:p2.name || '', p2state:p2.state || '', p2frames:p2.frames || 0,
+    bestOf:m.bestOf || 0, winner:m.matchWinner ? ((m['player' + m.matchWinner] || {}).name || '') : '', unfinished:live || null,
+    bestBreak1:m.bestBreak1 || 0, bestBreak2:m.bestBreak2 || 0, endTime:t };
+  if(m.matchId){ up['match_registry/' + m.matchId + '/status'] = live ? 'abandoned' : 'finished'; up['match_registry/' + m.matchId + '/p1frames'] = p1.frames || 0; up['match_registry/' + m.matchId + '/p2frames'] = p2.frames || 0; up['match_registry/' + m.matchId + '/endTime'] = t; }
+  up['matches/' + k] = null;
+  return db.ref().update(up);
+}
+function closeMenu(){ var m = g('menu'); if(m) m.remove(); }
+function openMenu(btn){
+  var n = +btn.dataset.more, m = M['table-' + n], st = state(m), had = g('menu'); closeMenu(); if(had && had.dataset.n === String(n)) return;
+  var box = document.createElement('div'); box.className = 'menu'; box.id = 'menu'; box.dataset.n = n; box.setAttribute('role', 'menu');
+  box.innerHTML = '<h5>Table ' + n + ' screens</h5>' +
+    '<button type="button" data-act="board-open">Open the scoreboard<small>In a new window on this computer</small></button>' +
+    '<button type="button" data-act="obs" data-part="">OBS: all in one<small>Scoreboard with the break panel · 1920×1080</small></button>' +
+    '<button type="button" data-act="obs" data-part="score">OBS: scoreboard only</button>' +
+    '<button type="button" data-act="obs" data-part="break">OBS: break panel only</button>' +
+    '<button type="button" data-act="yt">' + (YTM['table-' + n] ? 'Change YouTube stream link' : 'Link a YouTube stream') + '</button>' +
+    (st !== 'idle' ? '<hr><h5>Match</h5>' : '') +
+    (st === 'live' ? '<button type="button" data-act="end">End the match now<small>The board shows the result</small></button>' : '') +
+    (st !== 'idle' ? '<button type="button" class="red" data-act="clear">Clear the table<small>Saves the result and frees the table</small></button>' : '');
+  document.body.appendChild(box);
+  var r = btn.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
+  box.style.left = Math.max(8, Math.min(innerWidth - bw - 8, r.right - bw)) + 'px';
+  box.style.top = (r.bottom + bh + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - bh - 6)) + 'px';
+}
+function confirmClear(n){
+  var m = M['table-' + n] || {}, p1 = (m.player1 || {}).name || 'Player 1', p2 = (m.player2 || {}).name || 'Player 2';
+  var msg = m.status === 'finished' ? 'Clear Table ' + n + '?\n\n' + p1 + ' v ' + p2 + ' is saved to the results and the table is free for the next match.'
+    : 'Table ' + n + ' is LIVE (' + p1 + ' v ' + p2 + ').\n\nClear it anyway? It is saved as unfinished and the referee’s remote goes back to the start.';
+  if(!confirm(msg)) return;
+  clearTable(n).then(function(){ toast('Table ' + n + ' cleared'); }, function(){ toast('Couldn’t clear. Are you signed in as staff?'); });
+}
 document.addEventListener('click', function(e){
-  var b = e.target.closest('[data-board]'); if(b){ var n = b.dataset.board; boardKey('table-' + n).then(function(key){ copy(abs('scoreboard.html?table=' + n) + '#key=' + key, 'Scoreboard link for Table ' + n + ' copied'); }, function(){ toast('Couldn’t make the link. Are you signed in as staff?'); }); return; }
+  var mo = e.target.closest('[data-more]'); if(mo){ openMenu(mo); return; }
+  var act = e.target.closest('#menu [data-act]');
+  if(act){ var n = +g('menu').dataset.n, a = act.dataset.act; closeMenu();
+    if(a === 'board-open'){ var win = window.open('about:blank', '_blank'); boardUrl(n).then(function(u){ if(win) win.location.href = u; }); }
+    else if(a === 'obs') copy(abs('overlay.html?table=' + n + (act.dataset.part ? '&part=' + act.dataset.part : '')), 'OBS link for Table ' + n + ' copied. Add it as a 1920×1080 browser source');
+    else if(a === 'yt'){ var cur = YTM['table-' + n], v = prompt('YouTube link for the stream of Table ' + n + ' (leave empty to remove):', cur && cur.id ? 'https://youtu.be/' + cur.id : '');
+      if(v === null) return; var id = window.YT ? YT.idFrom(v) : null; if(v.trim() && !id){ toast('That doesn’t look like a YouTube link'); return; }
+      db.ref('live/streams/table-' + n).set(id ? { id:id, title:'Table ' + n, at:Date.now() } : null).then(function(){ toast(id ? 'Stream linked to Table ' + n : 'Stream link removed'); }); }
+    else if(a === 'end'){ if(confirm('End the match on Table ' + n + ' now?\nThe board shows the result.')) db.ref('matches/table-' + n + '/status').set('finished').then(function(){ toast('Match on Table ' + n + ' ended'); }); }
+    else if(a === 'clear') confirmClear(n);
+    return; }
+  if(!e.target.closest('#menu')) closeMenu();
+  var cl = e.target.closest('[data-clear]'); if(cl){ confirmClear(+cl.dataset.clear); return; }
+  var ld = e.target.closest('[data-load]'); if(ld){ openSheet(+ld.dataset.load || 0, ld.dataset.mid || ''); return; }
+  var b = e.target.closest('[data-board]'); if(b){ var nb = b.dataset.board; boardUrl(nb).then(function(u){ copy(u, 'Scoreboard link for Table ' + nb + ' copied. Open it once on the venue screen'); }, function(){ toast('Couldn’t make the link. Are you signed in as staff?'); }); return; }
   var o = e.target.closest('[data-obs]'); if(o){ copy(abs('overlay.html?table=' + o.dataset.obs), 'OBS link for Table ' + o.dataset.obs + ' copied. Add it as a 1920×1080 browser source'); return; }
+  if(e.target.id === 'copysum'){ copy(LASTSUM, 'Summary copied'); return; }
+  if(e.target.id === 'alpill'){ var x = document.querySelector('.al-red') || document.querySelector('.al'); if(x) x.scrollIntoView({ behavior:'smooth', block:'center' }); }
 });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeMenu(); if(!g('sheet').hidden) closeSheet(); } });
+addEventListener('scroll', closeMenu, { passive:true });
+
+/* ── start a match on a table (snooker; billiards and shoot-out start from the referee phone) ── */
+var SH = { table:0, mid:'', list:[] };
+function openSheet(n, mid){ SH = { table:n || 0, mid:mid || '', list:upcoming() }; if(mid && !n){ var o = SH.list.filter(function(x){ return x.id === mid; })[0]; if(o && o.table) SH.table = o.table; }
+  g('sh-q').value = ''; g('sheet').hidden = false; drawSheet(); setTimeout(function(){ g('sh-q').focus(); }, 30); }
+function closeSheet(){ g('sheet').hidden = true; }
+function sportOk(o){ var s = String(o.sport || 'snooker').toLowerCase(); return s.indexOf('snooker') >= 0 || s === '6red' || s === '' ; }
+function drawSheet(){
+  var q = g('sh-q').value.trim().toLowerCase(), list = SH.list.filter(function(o){ return !q || [o.p1, o.p2, o.round, o.ev].join(' ').toLowerCase().indexOf(q) >= 0; });
+  g('sh-t').textContent = SH.table ? 'Start a match on Table ' + SH.table : 'Start a match';
+  g('sh-list').innerHTML = list.length ? list.slice(0, 40).map(function(o){ var ok = sportOk(o);
+    return '<button type="button" class="pick' + (o.id === SH.mid ? ' on' : '') + '" data-pick="' + esc(o.id) + '"' + (ok ? '' : ' disabled title="Billiards and Shoot Out matches are started from the referee phone"') + '><span style="min-width:0"><b>' + esc(o.p1) + ' v ' + esc(o.p2) + '</b><small>' + esc([o.round, o.ev, o.dt ? hm(o.dt) : ''].filter(Boolean).join(' · ')) + (ok ? '' : ' · start from the referee phone') + '</small></span><span class="b-chip">' + (o.table ? 'Table ' + o.table : 'Any table') + '</span></button>'; }).join('')
+    : '<div class="empty">' + (SH.list.length ? 'No match matches that search.' : 'No matches are waiting. Add them in Events.') + '</div>';
+  g('sh-tables').innerHTML = tables().map(function(n){ var st = state(M['table-' + n]); return '<button type="button" data-tbl="' + n + '" class="' + (n === SH.table ? 'on' : '') + (st === 'live' ? ' busy' : '') + '">' + n + (st === 'live' ? ' · live' : '') + '</button>'; }).join('');
+  var ready = SH.mid && SH.table; g('sh-go').disabled = !ready;
+  g('sh-note').textContent = !SH.mid ? 'Pick a match' : !SH.table ? 'Pick a table' : state(M['table-' + SH.table]) === 'live' ? 'Table ' + SH.table + ' is live. Starting replaces that match' : 'Ready on Table ' + SH.table;
+}
+g('sh-q').addEventListener('input', drawSheet);
+g('sh-x').onclick = g('sh-cancel').onclick = closeSheet;
+g('sheet').addEventListener('click', function(e){
+  if(e.target === g('sheet')){ closeSheet(); return; }
+  var p = e.target.closest('[data-pick]'); if(p && !p.disabled){ SH.mid = p.dataset.pick; var o = SH.list.filter(function(x){ return x.id === SH.mid; })[0]; if(o && o.table && !SH.table) SH.table = o.table; drawSheet(); return; }
+  var t = e.target.closest('[data-tbl]'); if(t){ SH.table = +t.dataset.tbl; drawSheet(); }
+});
+g('sh-go').onclick = function(){
+  var o = SH.list.filter(function(x){ return x.id === SH.mid; })[0], n = SH.table; if(!o || !n) return;
+  var cur = M['table-' + n];
+  if(state(cur) === 'live' && !confirm('Table ' + n + ' has a live match (' + ((cur.player1 || {}).name || '') + ' v ' + ((cur.player2 || {}).name || '') + '). Replace it?')) return;
+  var r = REG[o.id] || {}, t = Date.now(), bf = r.firstBreak || 1, reds = +(o.reds || 15) || 15, up = {};
+  up['matches/table-' + n] = { matchId:o.id, sport:'snooker', tableNumber:n, tournament:o.ev || r.tournament || 'Match', roundName:o.round || r.roundName || '', bestOf:+(r.bestOf || o.bo || 5),
+    currentFrame:1, status:'active', matchWinner:null, turn:bf, breakPlayer:bf, frameBreaker:bf, currentBreak:0, breakBalls:[], reds:reds, redsRemaining:reds,
+    lastFoul:null, bestBreak1:0, bestBreak2:0, frameStartTime:t, matchStartTime:t, shotClockEnabled:false, shotClockDuration:60, shotClockStarted:t,
+    player1:{ name:o.p1, frames:0, score:0, state:o.p1s || r.p1state || '' }, player2:{ name:o.p2, frames:0, score:0, state:o.p2s || r.p2state || '' } };
+  up['match_registry/' + o.id + '/status'] = 'active'; up['match_registry/' + o.id + '/tableNumber'] = n; up['match_registry/' + o.id + '/startTime'] = t;
+  (cur && cur.player1 ? clearTable(n) : Promise.resolve()).then(function(){ return db.ref().update(up); }).then(function(){ closeSheet(); toast(o.p1 + ' v ' + o.p2 + ' started on Table ' + n); }, function(){ toast('Couldn’t start it. Are you signed in as staff?'); });
+};
 g('reload').onclick = function(){ db.ref('settings/reload').set(Date.now()).then(function(){ toast('Screens are reloading'); }, function(){ toast('Couldn’t send. Are you signed in as staff?'); }); };
+g('pub').href = abs('bracket.html');
 g('today').textContent = new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 </script>
 </body>
