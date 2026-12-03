@@ -1,0 +1,62 @@
+/* Ballr UI — the shared look for the Ballr site and app.
+   Apple-style: system font, soft grey ground, white cards, one blue accent, quiet borders, generous spacing.
+   Light by default; [data-theme="dark"] on <html> switches every token. */
+:root{
+  --b-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;
+  --b-font-d:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,"Segoe UI",Roboto,sans-serif;
+  --b-bg:#F5F5F7;--b-bg2:#FBFBFD;--b-card:#FFFFFF;--b-sunk:#F0F0F3;--b-line:#E4E4E9;--b-line2:#D2D2D7;
+  --b-text:#1D1D1F;--b-dim:#424245;--b-faint:#6E6E73;
+  --b-acc:#0071E3;--b-acc-h:#0077ED;--b-acc-soft:#E8F1FD;--b-acc-tx:#FFFFFF;
+  --b-good:#1E8E3E;--b-good-soft:#E6F4EA;--b-warn:#B26A00;--b-warn-soft:#FFF4E0;--b-bad:#D70015;--b-bad-soft:#FDECEE;
+  --b-gold:#B8860B;--b-gold-fill:#FFC531;
+  --b-ink:#1D1D1F;--b-ink-tx:#F5F5F7;
+  --b-r:14px;--b-r-lg:22px;--b-r-sm:10px;
+  --b-sh:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+  --b-sh-lg:0 2px 6px rgba(0,0,0,.04),0 18px 50px rgba(0,0,0,.08);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --b-bg:#000000;--b-bg2:#0B0B0D;--b-card:#1C1C1E;--b-sunk:#2C2C2E;--b-line:#2C2C2E;--b-line2:#3A3A3C;
+  --b-text:#F5F5F7;--b-dim:#D1D1D6;--b-faint:#98989D;
+  --b-acc:#2997FF;--b-acc-h:#47A6FF;--b-acc-soft:rgba(41,151,255,.16);--b-acc-tx:#FFFFFF;
+  --b-good:#30D158;--b-good-soft:rgba(48,209,88,.14);--b-warn:#FFB340;--b-warn-soft:rgba(255,179,64,.14);--b-bad:#FF453A;--b-bad-soft:rgba(255,69,58,.14);
+  --b-gold:#FFC531;--b-ink:#F5F5F7;--b-ink-tx:#1D1D1F;
+  --b-sh:none;--b-sh-lg:0 18px 50px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{margin:0;background:var(--b-bg);color:var(--b-text);font:400 16px/1.5 var(--b-font);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+a{color:var(--b-acc);text-decoration:none;}
+a:hover{text-decoration:underline;}
+img{max-width:100%;height:auto;display:block;}
+h1,h2,h3,h4{font-family:var(--b-font-d);color:var(--b-text);margin:0;letter-spacing:-.02em;}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--b-acc) 45%,transparent);outline-offset:2px;border-radius:6px;}
+
+/* buttons */
+.b-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:980px;border:1px solid transparent;
+  font:600 15px/1 var(--b-font);cursor:pointer;text-decoration:none!important;transition:background .15s,border-color .15s,color .15s;white-space:nowrap;}
+.b-btn-primary{background:var(--b-acc);color:var(--b-acc-tx);}
+.b-btn-primary:hover{background:var(--b-acc-h);}
+.b-btn-ghost{background:transparent;color:var(--b-acc);border-color:var(--b-acc);}
+.b-btn-ghost:hover{background:var(--b-acc-soft);}
+.b-btn-quiet{background:var(--b-sunk);color:var(--b-text);}
+.b-btn-quiet:hover{background:var(--b-line);}
+.b-btn-lg{min-height:52px;padding:0 28px;font-size:17px;}
+.b-btn-block{width:100%;}
+
+/* cards, chips */
+.b-card{background:var(--b-card);border:1px solid var(--b-line);border-radius:var(--b-r-lg);box-shadow:var(--b-sh);}
+.b-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:980px;background:var(--b-sunk);color:var(--b-dim);font:600 13px/1 var(--b-font);}
+.b-chip-acc{background:var(--b-acc-soft);color:var(--b-acc);}
+
+/* forms */
+.b-field{display:flex;flex-direction:column;gap:6px;}
+.b-field label{font:600 13px var(--b-font);color:var(--b-dim);}
+.b-input{height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--b-line2);background:var(--b-card);color:var(--b-text);font:400 16px var(--b-font);width:100%;}
+.b-input::placeholder{color:var(--b-faint);}
+.b-input:focus{outline:none;border-color:var(--b-acc);box-shadow:0 0 0 4px var(--b-acc-soft);}
+
+/* logo */
+.b-logo{display:inline-flex;align-items:center;gap:9px;color:var(--b-text);font:700 22px/1 var(--b-font-d);letter-spacing:-.03em;text-decoration:none!important;}
+.b-logo svg{width:30px;height:30px;flex:none;}

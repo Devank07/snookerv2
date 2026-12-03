@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Log in — Ballr</title>
+<meta name="theme-color" content="#F5F5F7">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ballr-ui.css?v=20261203">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<style>
+body{min-height:100vh;display:flex;flex-direction:column;}
+.top{display:flex;align-items:center;justify-content:space-between;max-width:1120px;width:100%;margin:0 auto;padding:18px 24px;}
+.top a.back{color:var(--b-dim);font:500 14px var(--b-font);}
+main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 48px;}
+.box{width:100%;max-width:420px;padding:40px 36px 32px;}
+.box h1{font-size:30px;font-weight:700;letter-spacing:-.025em;text-align:center;}
+.box .sub{margin:8px 0 28px;text-align:center;color:var(--b-faint);font-size:16px;}
+form{display:flex;flex-direction:column;gap:16px;}
+.hint{font-size:13px;color:var(--b-faint);margin-top:-2px;}
+.row{display:flex;justify-content:flex-end;margin-top:-6px;}
+.row button{background:none;border:0;padding:4px 0;color:var(--b-acc);font:500 14px var(--b-font);cursor:pointer;}
+.msg{display:none;padding:12px 14px;border-radius:12px;font-size:14.5px;line-height:1.45;}
+.msg.on{display:block;}
+#plan.on{margin-bottom:18px;}
+.msg.err{background:var(--b-bad-soft);color:var(--b-bad);}
+.msg.ok{background:var(--b-good-soft);color:var(--b-good);}
+.msg.info{background:var(--b-acc-soft);color:var(--b-text);}
+.alt{margin-top:24px;padding-top:20px;border-top:1px solid var(--b-line);text-align:center;color:var(--b-faint);font-size:15px;}
+@media (max-width:480px){.box{padding:32px 20px 24px;border-radius:18px;}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="b-logo" href="landing.html" aria-label="Ballr home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0071E3"/><circle cx="11.5" cy="10.5" r="3.6" fill="#fff" opacity=".9"/></svg>Ballr</a>
+  <a class="back" href="landing.html">← Back to Ballr</a>
+</header>
+<main>
+  <div class="b-card box">
+    <h1>Log in to Ballr</h1>
+    <p class="sub">Your control room, draws and tables.</p>
+    <div class="msg info" id="plan"></div>
+    <form id="f" novalidate>
+      <div class="b-field"><label for="org">Organisation</label><input class="b-input" id="org" name="org" autocomplete="organization" placeholder="e.g. upbsa" autocapitalize="none" spellcheck="false" required>
+        <div class="hint">The short name we gave your organisation.</div></div>
+      <div class="b-field"><label for="em">Email</label><input class="b-input" id="em" name="email" type="email" autocomplete="username" placeholder="you@example.com" required></div>
+      <div class="b-field"><label for="pw">Password</label><input class="b-input" id="pw" name="password" type="password" autocomplete="current-password" required></div>
+      <div class="row"><button type="button" id="forgot">Forgot password?</button></div>
+      <div class="msg" id="msg" role="alert"></div>
+      <button class="b-btn b-btn-primary b-btn-lg b-btn-block" id="go" type="submit">Log in</button>
+    </form>
+    <div class="alt">New to Ballr? <a href="landing.html#pricing">See plans and prices</a></div>
+  </div>
+</main>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAxNVCaOyZvk69fqR-qTCyjbvE1gAbiBXE",
+  authDomain:"snooker-scorer-56573.firebaseapp.com",
+  databaseURL:"https://snooker-scorer-56573-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"snooker-scorer-56573",
+  storageBucket:"snooker-scorer-56573.firebasestorage.app",
+  messagingSenderId:"774218957368",
+  appId:"1:774218957368:web:3b2c9cc363c0627ab35ccd"
+});
+var $ = function(id){ return document.getElementById(id); };
+var PLANS = { 'event-7':'Event Pass (7 days)', 'event-10':'Event Pass Plus (10 days)', 'club-1m':'Club (monthly)', 'club-6m':'Club Season (6 months)', 'pro-12m':'Pro (yearly)' };
+var q = new URLSearchParams(location.search), plan = PLANS[q.get('plan')];
+if(plan){ $('plan').textContent = 'You picked ' + plan + '. Online sign-up and payment are on the way; until then we set up your organisation for you. Already have one? Log in below.'; $('plan').classList.add('on'); }
+try { $('org').value = q.get('org') || localStorage.getItem('ballr_org') || ''; } catch(e){}
+if($('org').value) $('em').focus(); else $('org').focus();
+
+function say(text, kind){ var m = $('msg'); m.textContent = text; m.className = 'msg on ' + (kind || 'err'); }
+function slug(v){ return String(v || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, ''); }
+var WORDS = {
+  'auth/invalid-credential':'Wrong email or password.', 'auth/wrong-password':'Wrong email or password.', 'auth/user-not-found':'Wrong email or password.',
+  'auth/invalid-email':'That email address doesn’t look right.', 'auth/too-many-requests':'Too many tries. Wait a few minutes, then try again.',
+  'auth/network-request-failed':'No internet connection. Check it and try again.', 'auth/user-disabled':'This account has been switched off. Contact Ballr.'
+};
+$('f').onsubmit = function(e){
+  e.preventDefault();
+  var org = slug($('org').value), em = $('em').value.trim(), pw = $('pw').value;
+  if(!/^[a-z0-9][a-z0-9-]{1,39}$/.test(org)){ say('Type your organisation’s short name, for example upbsa.'); $('org').focus(); return; }
+  if(!em || !pw){ say('Type your email and password.'); return; }
+  $('go').disabled = true; $('go').textContent = 'Logging in…'; $('msg').className = 'msg';
+  firebase.auth().signInWithEmailAndPassword(em, pw).then(function(){
+    try { localStorage.setItem('ballr_org', org); } catch(e){}
+    location.href = 'control.html?org=' + encodeURIComponent(org);
+  }).catch(function(err){
+    say(WORDS[err && err.code] || 'Couldn’t log in. Try again in a moment.');
+    $('go').disabled = false; $('go').textContent = 'Log in';
+  });
+};
+$('forgot').onclick = function(){
+  var em = $('em').value.trim();
+  if(!em){ say('Type your email first, then tap Forgot password.'); $('em').focus(); return; }
+  firebase.auth().sendPasswordResetEmail(em).then(function(){ say('If that email has a Ballr account, a reset link is on its way. Check spam too.', 'ok'); },
+    function(err){ say(WORDS[err && err.code] || 'Couldn’t send the email. Try again in a moment.'); });
+};
+</script>
+</body>
+</html>
