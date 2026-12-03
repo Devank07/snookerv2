@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Ballr — run, score and broadcast cue-sports tournaments</title>
+<meta name="description" content="Ballr puts your draw, referee phones, live scores, rankings and broadcast graphics in one place. Built for snooker, pool, billiards and heyball.">
+<meta name="theme-color" content="#FFFFFF">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E9E9EA; --paper:#FFFFFF; --off:#F6F6F6; --ink:#0E0E10; --ink2:#2A2A2E; --dim:#5F5F66; --faint:#94949B;
+  --line:#E2E2E4; --line2:#CFCFD3; --red:#E3242B; --red-dk:#B9161C; --red-soft:#FDECEC;
+  --night-line:rgba(255,255,255,.13); --night-dim:rgba(255,255,255,.66); --night-faint:rgba(255,255,255,.42);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;}
+a{color:inherit;}
+img{display:block;max-width:100%;height:auto;}
+.cap{font:700 11px/1.25 var(--font);letter-spacing:.09em;text-transform:uppercase;}
+.page{max-width:1320px;margin:0 auto;background:var(--paper);box-shadow:0 0 0 1px var(--line);overflow:hidden;}
+.pad{padding-left:48px;padding-right:48px;}
+.H{font:900 clamp(40px,6.4vw,92px)/.9 var(--font);letter-spacing:-.045em;text-transform:uppercase;margin:0;}
+.h2{font:900 clamp(32px,4.4vw,60px)/.92 var(--font);letter-spacing:-.04em;text-transform:uppercase;margin:0;}
+.h3{font:800 18px/1.15 var(--font);letter-spacing:-.01em;text-transform:uppercase;margin:0;}
+.red{color:var(--red);}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border:1px solid transparent;background:var(--red);color:#fff;text-decoration:none;cursor:pointer;white-space:nowrap;}
+.bt:hover{background:var(--red-dk);}
+.bt.w{background:#fff;color:var(--ink);}
+.bt.w:hover{background:#ECECEC;}
+.bt.o{background:transparent;color:var(--ink);border-color:var(--line2);}
+.bt.o:hover{border-color:var(--ink);}
+.bt.k{background:var(--ink);color:#fff;}
+.bt.k:hover{background:#000;}
+.bt.sm{height:36px;padding:0 14px;}
+.more{color:var(--red);text-decoration:none;}
+.more:hover{text-decoration:underline;}
+
+/* top */
+.util{display:flex;gap:24px;align-items:center;height:34px;border-bottom:1px solid var(--line);background:var(--off);color:var(--dim);white-space:nowrap;overflow:hidden;}
+.util b{color:var(--ink);}
+.util .sp{flex:1;}
+.util a{text-decoration:none;}
+.util a:hover{color:var(--red);}
+.hdr{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:32px;height:68px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 22px/1 var(--font);letter-spacing:.16em;text-transform:uppercase;}
+.logo i{width:22px;height:22px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 62%,62% 100%,0 100%);}
+.hdr nav{display:flex;gap:4px;flex:1;}
+.hdr nav a{padding:8px 12px;text-decoration:none;color:var(--ink2);}
+.hdr nav a:hover{color:var(--red);}
+.hdr .login{text-decoration:none;padding:8px 4px;}
+.hdr .login:hover{color:var(--red);}
+
+/* sample match centre strip */
+.mc{display:flex;align-items:center;gap:14px;height:44px;border-bottom:1px solid var(--line);color:var(--dim);}
+.mc .today{height:22px;padding:0 8px;display:inline-flex;align-items:center;background:var(--red-soft);color:var(--red);}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);}
+.gm{padding:14px 22px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:7px;min-width:0;}
+.gm:last-child{border-right:0;}
+.gm .t{display:flex;justify-content:space-between;gap:10px;color:var(--faint);}
+.tag{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 7px;background:var(--red);color:#fff;}
+.tag i{width:5px;height:5px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite;}
+.tag.k{background:var(--ink);}
+@keyframes pulse{50%{opacity:.3}}
+.gm .r{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:6px;align-items:center;font:800 15px/1.2 var(--font);text-transform:uppercase;}
+.gm .r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gm .r em{font-style:normal;color:var(--red);font-size:10px;}
+.gm .r b{font-size:18px;font-variant-numeric:tabular-nums;}
+.gm .r.lo{color:var(--dim);}
+.gm .f{color:var(--red);}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#0E0E10;color:#fff;margin:32px 48px 0;position:relative;}
+.hero .pic{position:relative;border-right:1px solid var(--night-line);overflow:hidden;min-height:480px;background:#111;}
+.hero .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;filter:grayscale(1) contrast(1.15) brightness(.78);}
+.hero .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,16,0) 45%,rgba(14,14,16,.92));}
+.hero .pic .tag{position:absolute;left:24px;top:24px;z-index:2;}
+.hero .phone{position:absolute;right:28px;bottom:84px;width:150px;z-index:2;border:6px solid #000;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6);}
+.hero .phone img{position:static;filter:none;}
+.hero .stats{position:absolute;left:24px;right:24px;bottom:22px;z-index:2;display:flex;flex-wrap:wrap;background:rgba(0,0,0,.72);border:1px solid var(--night-line);}
+.hero .stats div{padding:10px 16px;border-right:1px solid var(--night-line);}
+.hero .stats div:last-child{border-right:0;}
+.hero .stats b{display:block;font:800 18px/1.1 var(--font);text-transform:uppercase;}
+.hero .stats span{color:var(--night-faint);}
+.hero .txt{padding:44px 44px 40px;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+.hero .txt::after{content:"";position:absolute;right:-80px;top:-80px;width:160px;height:160px;background:var(--red);transform:rotate(45deg);}
+.hero .txt > .cap{color:var(--red);}
+.hero .H{margin-top:16px;}
+.hero p{color:var(--night-dim);margin:20px 0 0;max-width:440px;font-size:16.5px;}
+.sb{margin-top:28px;border-left:3px solid var(--red);padding-left:14px;display:flex;flex-direction:column;gap:11px;}
+.sb .r{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:14px;}
+.sb .r span:first-child{font:800 14px var(--font);text-transform:uppercase;}
+.sb .bar{height:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 2px,transparent 2px 6px);position:relative;}
+.sb .bar i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 6px);}
+.sb .r:first-child .bar i{background:repeating-linear-gradient(90deg,var(--red) 0 2px,transparent 2px 6px);}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:32px;}
+.proof{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 48px;padding:14px 0;border-bottom:1px solid var(--line);color:var(--dim);}
+.proof b{color:var(--ink);}
+
+/* sections */
+section{padding:84px 0 0;}
+.shead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 40px;margin-bottom:34px;}
+.shead > div{flex:1;min-width:280px;}
+.shead .cap{color:var(--dim);}
+.shead .h2{margin-top:10px;}
+.shead p{max-width:440px;color:var(--dim);margin:0;}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);}
+.grid > div{padding:28px 28px 30px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);}
+.grid .n{color:var(--red);}
+.grid .h3{margin:14px 0 10px;}
+.grid p{margin:0;color:var(--dim);font-size:15px;}
+.grid > div:hover{background:var(--off);}
+
+/* editorial showcase */
+.show{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);position:relative;}
+.show.frame{background:var(--red);padding:0 52px;}
+.show.frame > *{position:relative;}
+.show .list{background:#fff;padding:44px 44px 40px;}
+.show .list .cap{color:var(--dim);}
+.show .list .h2{margin:10px 0 22px;}
+.show .item{padding:13px 0;border-top:1px solid var(--line);}
+.show .item .cap{color:var(--faint);}
+.show .item .h3{font-size:16px;margin-top:4px;}
+.show .feat{position:relative;background:#0E0E10;min-height:440px;overflow:hidden;color:#fff;}
+.show .feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;filter:grayscale(1) contrast(1.1) brightness(.7);}
+.show .feat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,14,16,.05) 20%,rgba(14,14,16,.88) 62%,#0E0E10);}
+.show .feat .over{position:absolute;left:28px;right:28px;bottom:28px;z-index:2;}
+.show .feat .over .cap{color:var(--night-faint);}
+.show .feat .over .h2{font-size:clamp(26px,3vw,40px);margin:8px 0 16px;}
+.show .feat .bar{position:absolute;left:28px;right:28px;top:28px;z-index:2;filter:none;border:1px solid var(--night-line);}
+.show .feat .bar img{position:static;filter:none;}
+.show.rev{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);}
+.show.rev .feat{order:-1;}
+.diag{position:relative;padding:56px 0;background:#D9D9DB;overflow:hidden;margin-top:84px;}
+.diag::before{content:"";position:absolute;left:-10%;top:0;width:45%;height:110px;background:var(--red);transform:skewY(-8deg);transform-origin:left top;}
+.diag::after{content:"";position:absolute;right:-10%;bottom:0;width:45%;height:120px;background:var(--red);transform:skewY(-8deg);transform-origin:right bottom;}
+.diag > .show{margin:0 48px;z-index:1;box-shadow:0 30px 60px rgba(0,0,0,.12);}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink);}
+.steps > div{padding:28px 28px 8px 0;}
+.steps > div + div{padding-left:28px;border-left:1px solid var(--line);}
+.steps b{display:block;font:900 72px/.9 var(--font);letter-spacing:-.05em;color:var(--red);}
+.steps .h3{margin:18px 0 10px;}
+.steps p{margin:0;color:var(--dim);font-size:15px;}
+
+/* sports list */
+.fx{border-top:1px solid var(--line);}
+.fx .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:20px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);background:var(--paper);}
+.fx .row:nth-child(odd){background:var(--off);}
+.fx .row .h3{font-size:22px;}
+.fx .row span{color:var(--dim);}
+.fx .row .tag{color:#fff;}
+.fx .row .tag.free{background:#E4E4E6;color:var(--dim);}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);}
+.plan{display:flex;flex-direction:column;padding:26px 22px 22px;border-right:1px solid var(--line);position:relative;}
+.plan:last-child{border-right:0;}
+.plan .cap{color:var(--faint);}
+.plan .h3{margin:8px 0 14px;}
+.plan .price{font:900 38px/1 var(--font);letter-spacing:-.04em;}
+.plan .price small{font:700 13px var(--font);letter-spacing:0;color:var(--faint);margin-left:3px;}
+.plan .save{min-height:20px;margin-top:8px;color:var(--red);}
+.plan ul{list-style:none;margin:18px 0 22px;padding:0;font-size:14.5px;color:var(--ink2);}
+.plan li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:8px;}
+.plan li::before{content:"✓";color:var(--red);font-weight:800;}
+.plan li.no{color:var(--faint);}
+.plan li.no::before{content:"–";color:var(--faint);}
+.plan .bt{margin-top:auto;width:100%;color:#fff;}
+.plan .bt.o{color:var(--ink);}
+.plan.pick{background:#0E0E10;color:#fff;border-right-color:#0E0E10;}
+.plan.pick::before{content:"";position:absolute;left:0;right:0;top:-1px;height:4px;background:var(--red);}
+.plan.pick .cap{color:var(--night-faint);}
+.plan.pick .price small{color:var(--night-faint);}
+.plan.pick ul{color:#fff;}
+.plan.pick li{border-top-color:var(--night-line);}
+.plan.pick .flag{position:absolute;right:16px;top:20px;}
+.fine{margin:16px 0 0;color:var(--faint);font-size:13.5px;}
+
+/* faq */
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;border-top:3px solid var(--ink);}
+.faq details{border-bottom:1px solid var(--line);}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:20px 0;font:800 16px/1.25 var(--font);text-transform:uppercase;letter-spacing:-.01em;}
+.faq summary::-webkit-details-marker{display:none;}
+.faq summary::after{content:"+";color:var(--red);font-size:22px;line-height:1;}
+.faq details[open] summary::after{content:"–";}
+.faq p{margin:-6px 0 20px;color:var(--dim);font-size:15px;}
+
+/* closing band */
+.band{position:relative;margin:84px 0 0;background:var(--red);color:#fff;padding:64px 48px;overflow:hidden;}
+.band::after{content:"";position:absolute;right:-6%;top:0;bottom:0;width:38%;background:#0E0E10;transform:skewX(-14deg);transform-origin:bottom;}
+.band > *{position:relative;z-index:1;}
+.band .cap{color:rgba(255,255,255,.75);}
+.band .H{margin:14px 0 0;max-width:780px;}
+.band p{margin:18px 0 0;font-size:17px;color:rgba(255,255,255,.85);}
+.band .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;}
+.band .bt.w{color:var(--red);}
+
+/* footer */
+.foot{display:grid;grid-template-columns:1.4fr repeat(4,minmax(0,1fr));gap:28px;padding:40px 48px 30px;background:var(--off);}
+.foot .tagline{margin:12px 0 0;text-align:left;color:var(--dim);font-size:14px;max-width:260px;}
+.foot h5{margin:0 0 12px;color:var(--red);font:inherit;}
+.foot a{display:block;margin:0 0 8px;text-decoration:none;color:var(--ink2);}
+.foot a:hover{color:var(--red);}
+.legal{display:flex;flex-wrap:wrap;gap:10px 24px;padding:14px 48px;border-top:1px solid var(--line);background:var(--off);color:var(--faint);}
+.legal .sp{flex:1;}
+
+@media (max-width:1080px){
+  .plans{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .plan{border-bottom:1px solid var(--line);}
+  .plan.pick{grid-column:1 / -1;}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .gm:nth-child(2){border-right:0;}.gm:nth-child(-n+2){border-bottom:1px solid var(--line);}
+}
+@media (max-width:900px){
+  .pad{padding-left:20px;padding-right:20px;}
+  .hdr nav{display:none;}
+  .hero{grid-template-columns:1fr;margin:20px 20px 0;}
+  .hero .pic{min-height:380px;border-right:0;}
+  .hero .txt{padding:30px 22px 28px;}
+  .proof{margin:0 20px;}
+  .grid{grid-template-columns:1fr 1fr;}
+  .show,.show.rev{grid-template-columns:1fr;}
+  .show.rev .feat{order:0;}
+  .show.frame{padding:0 14px;}
+  .diag > .show{margin:0 20px;}
+  .show .list{padding:30px 22px;}
+  .show .feat{min-height:340px;}
+  .steps{grid-template-columns:1fr;}
+  .steps > div + div{padding-left:0;border-left:0;border-top:1px solid var(--line);}
+  .faq{grid-template-columns:1fr;}
+  .band{padding:48px 22px;}.band::after{width:30%;right:-14%;}
+  .foot{grid-template-columns:1fr 1fr;padding:32px 20px 24px;}
+  .foot > div:first-child{grid-column:1 / -1;}
+  .legal{padding:14px 20px;}
+  section{padding-top:64px;}
+}
+@media (max-width:600px){
+  .util .hide,.mc .hide{display:none;}
+  .hdr{gap:12px;height:60px;}
+  .hdr .bt{padding:0 12px;height:38px;}
+  .strip{grid-template-columns:1fr;}
+  .gm{border-right:0!important;border-bottom:1px solid var(--line);}
+  .gm:nth-child(n+3){display:none;}
+  .hero .phone{display:none;}
+  .hero .stats div:nth-child(2),.hero .stats div:nth-child(3){display:none;}
+  .hero .pic{min-height:300px;}
+  .hero .txt > .cap{padding-right:70px;}
+  .hero .txt::after{width:110px;height:110px;right:-55px;top:-55px;}
+  .hero .stats{left:14px;right:14px;bottom:14px;}
+  .hero .stats div{flex:1 1 50%;border-bottom:1px solid var(--night-line);}
+  .sb .r{grid-template-columns:118px minmax(0,1fr);}
+  .grid{grid-template-columns:1fr;}
+  .fx .row{grid-template-columns:1fr auto;}
+  .fx .row span:nth-child(2){grid-column:1 / -1;grid-row:2;}
+  .plans{grid-template-columns:1fr;}
+  .plan{border-right:0;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="util cap pad">
+    <span>Tournament software for cue sports</span>
+    <span class="hide">Region: <b>India</b></span>
+    <span class="hide">Prices in <b>₹</b></span>
+    <span class="sp"></span>
+    <a href="#faq" class="hide">Help</a>
+    <a href="admin.html">Log in</a>
+  </div>
+
+  <header class="hdr pad">
+    <a class="logo" href="#top" aria-label="Ballr home"><i></i>Ballr</a>
+    <nav class="cap" aria-label="Sections"><a href="#features">Features</a><a href="#show">Live pages</a><a href="#how">How it works</a><a href="#sports">Sports</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+    <a class="login cap" href="admin.html">Log in</a>
+    <a class="bt cap sm" href="#pricing">See plans</a>
+  </header>
+
+  <main id="top">
+    <div class="mc cap pad"><span class="hide">Match centre</span><span class="today">Example</span><span>What your control room looks like on match day</span></div>
+    <div class="strip" aria-label="Example of the match centre">
+      <div class="gm"><div class="t cap"><span class="tag"><i></i>Live · Frame 4</span><span>Table 1</span></div><div class="r"><em></em><span>Shanker Saini</span><b>2</b></div><div class="r lo"><em>▸</em><span>Afzal Qureshi</span><b>1</b></div><span class="f cap">Break 22 · Qureshi →</span></div>
+      <div class="gm"><div class="t cap"><span class="tag"><i></i>Live · Frame 5</span><span>Table 2</span></div><div class="r lo"><em>▸</em><span>Rohit Verma</span><b>1</b></div><div class="r"><em></em><span>Aman Gupta</span><b>3</b></div><span class="f cap">Break 8 · Verma →</span></div>
+      <div class="gm"><div class="t cap"><span class="tag k">Final</span><span>Table 3</span></div><div class="r"><em></em><span>Vikas Yadav</span><b>5</b></div><div class="r lo"><em></em><span>Sumit Rawat</span><b>3</b></div><span class="f cap" style="color:var(--faint)">Quarter final</span></div>
+      <div class="gm"><div class="t cap"><span class="tag"><i></i>Live · Frame 2</span><span>Table 4</span></div><div class="r"><em>▸</em><span>Imran Khan</span><b>1</b></div><div class="r lo"><em></em><span>Deepak Singh</span><b>0</b></div><span class="f cap">Break 47 · Khan →</span></div>
+    </div>
+
+    <div class="hero">
+      <div class="pic">
+        <span class="tag cap"><i></i>Live page · Bracket</span>
+        <img src="assets/landing/bracket.jpg" alt="A live tournament bracket on Ballr's public page, with results filled in round by round" width="1440" height="900">
+        <div class="phone"><img src="assets/landing/live-phone.jpg" alt="Live scores on a phone" width="390" height="844"></div>
+        <div class="stats cap"><div><b>80</b><span>Players</span></div><div><b>1 link</b><span>For the whole event</span></div><div><b>Ball by ball</b><span>From referee phones</span></div><div><b>Live</b><span>On YouTube</span></div></div>
+      </div>
+      <div class="txt">
+        <span class="cap">Tournament software for cue sports</span>
+        <h1 class="H">Run it.<br>Score it.<br>Go live.</h1>
+        <p>Ballr puts your draw, referee phones, live scores, rankings and broadcast graphics in one place, so a whole championship runs from a laptop and a few phones.</p>
+        <div class="sb cap" aria-hidden="true">
+          <div class="r"><span>Your event</span><span class="bar"><i style="width:100%"></i></span></div>
+          <div class="r"><span>Paper sheets</span><span class="bar"><i style="width:22%"></i></span></div>
+        </div>
+        <div class="cta cap"><a class="bt" href="#pricing">See plans &amp; prices</a><a class="bt w" href="admin.html">Log in</a></div>
+      </div>
+    </div>
+    <div class="proof cap"><span>Already used to run the <b>UP State 6 Red Snooker Championship 2026</b></span><span>80 players · streamed live on YouTube</span></div>
+
+    <section id="features" class="pad">
+      <div class="shead"><div><span class="cap">Everything in one place</span><h2 class="h2">From the first draw<br>to the final frame</h2></div>
+        <p>No spreadsheets, no paper score sheets, no separate graphics software. Every screen updates the moment a ball is potted.</p></div>
+      <div class="grid">
+        <div><span class="n cap">01 · Scoring</span><h3 class="h3">Referee phones</h3><p>Each table's referee scores ball by ball on their own phone, with full snooker and billiards rules. They just scan a QR code and enter the table PIN.</p></div>
+        <div><span class="n cap">02 · Public page</span><h3 class="h3">Live brackets</h3><p>A public page for every event: draw, live scores, results and schedule. Players and fans follow along on their phones, no app needed.</p></div>
+        <div><span class="n cap">03 · Stream</span><h3 class="h3">Broadcast graphics</h3><p>Score bars, break counters and winner screens for OBS, driven by the referee's phone. Your stream looks like television.</p></div>
+        <div><span class="n cap">04 · Venue</span><h3 class="h3">Venue scoreboards</h3><p>Put any TV or monitor next to the table and show the live score in big, clear type for players and spectators in the hall.</p></div>
+        <div><span class="n cap">05 · Stats</span><h3 class="h3">Rankings and stats</h3><p>Standings, high breaks, head-to-heads and a profile for every player, worked out automatically as results come in.</p></div>
+        <div><span class="n cap">06 · Social</span><h3 class="h3">Share cards and posters</h3><p>One-tap result and champion cards for WhatsApp and Instagram, plus printable QR posters that bring people in the hall to your page.</p></div>
+      </div>
+    </section>
+
+    <div class="diag" id="show">
+      <div class="show">
+        <div class="list">
+          <span class="cap">For the players</span>
+          <h2 class="h2">A live page they'll share</h2>
+          <div class="item"><span class="cap">Bracket</span><h3 class="h3">Fills itself in as matches finish</h3></div>
+          <div class="item"><span class="cap">Players</span><h3 class="h3">Profiles, rankings and head-to-heads</h3></div>
+          <div class="item"><span class="cap">Formats</span><h3 class="h3">Groups, knockouts and placing matches</h3></div>
+          <div class="item"><span class="cap">On any phone</span><h3 class="h3">One clean link, light and dark mode</h3></div>
+          <a class="more cap" href="#pricing" style="display:inline-block;margin-top:16px">See plans →</a>
+        </div>
+        <div class="feat">
+          <img src="assets/landing/rankings.jpg" alt="Tournament rankings on Ballr's public page" loading="lazy" width="1280" height="860">
+          <div class="over"><span class="cap">Rankings · Live page</span><h3 class="h2">Every result, ranked the moment it's in</h3><a class="bt cap sm" href="#features">See all features →</a></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="pad" style="padding-top:56px">
+      <div class="show rev" style="border:1px solid var(--line)">
+        <div class="feat">
+          <img src="assets/landing/scoreboard.jpg" alt="A venue scoreboard showing a live snooker frame" loading="lazy" width="1920" height="1080">
+          <div class="bar"><img src="assets/landing/overlay.png" alt="A broadcast score bar overlaid on a stream" loading="lazy" width="1920" height="190"></div>
+          <div class="over"><span class="cap">Venue · Stream</span><h3 class="h2">Same score, everywhere at once</h3></div>
+        </div>
+        <div class="list">
+          <span class="cap">For the hall and the stream</span>
+          <h2 class="h2">Scoreboards in the venue. Graphics on the stream.</h2>
+          <div class="item"><span class="cap">Venue</span><h3 class="h3">Big-type scoreboards for any TV</h3></div>
+          <div class="item"><span class="cap">OBS</span><h3 class="h3">Overlays with break and winner flashes</h3></div>
+          <div class="item"><span class="cap">Branding</span><h3 class="h3">Your own logo on higher plans</h3></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="pad">
+      <div class="shead"><div><span class="cap">How it works</span><h2 class="h2">Live in an afternoon</h2></div></div>
+      <div class="steps">
+        <div><b>01</b><h3 class="h3">Set up your event</h3><p>Add your players and build the draw, or import the draw you already have. Set tables, times and match lengths.</p></div>
+        <div><b>02</b><h3 class="h3">Hand out the tables</h3><p>Print a QR card for each table. Referees scan it, type the 4-digit table PIN and start scoring. No accounts, no app to install.</p></div>
+        <div><b>03</b><h3 class="h3">Go live</h3><p>Share your event link, put scoreboards on the venue screens and add the overlay to OBS. Everything stays in sync.</p></div>
+      </div>
+    </section>
+
+    <section id="sports" class="pad">
+      <div class="shead"><div><span class="cap">Sports</span><h2 class="h2">Built for cue sports</h2></div><p>Real rules for each game, not a generic score counter. More sports are on the way.</p></div>
+      <div class="fx">
+        <div class="row"><h3 class="h3">Snooker</h3><span>15, 10 and 6 reds, fouls, re-spotted black</span><span class="tag cap">Ready</span></div>
+        <div class="row"><h3 class="h3">Pool</h3><span>Racks, break and run, race to any number</span><span class="tag cap">Ready</span></div>
+        <div class="row"><h3 class="h3">Billiards</h3><span>Points, breaks and time limits</span><span class="tag cap">Ready</span></div>
+        <div class="row"><h3 class="h3">Heyball</h3><span>Frame scoring for Chinese 8-ball</span><span class="tag cap">Ready</span></div>
+        <div class="row"><h3 class="h3">Shoot Out</h3><span>Single frame with a shot clock</span><span class="tag cap">Ready</span></div>
+        <div class="row"><h3 class="h3">More sports</h3><span>Ballr is growing beyond the table</span><span class="tag free cap">Coming</span></div>
+      </div>
+    </section>
+
+    <section id="pricing" class="pad">
+      <div class="shead"><div><span class="cap">Pricing</span><h2 class="h2">Pay for the event.<br>Or the season.</h2></div><p>Every plan includes referee phones, live pages, scoreboards and broadcast graphics.</p></div>
+      <div class="plans">
+        <div class="plan"><span class="cap">7 days</span><h3 class="h3">Event Pass</h3><div class="price">₹999</div><div class="save cap"></div>
+          <ul><li>1 event</li><li>Up to 6 tables</li><li>Live page, scoreboards, OBS</li><li class="no">Your own logo</li></ul><a class="bt o cap" href="admin.html?plan=event-7">Get started</a></div>
+        <div class="plan pick"><span class="flag tag cap">Championships</span><span class="cap">10 days</span><h3 class="h3">Event Pass Plus</h3><div class="price">₹1,499</div><div class="save cap"></div>
+          <ul><li>1 event</li><li>Up to 10 tables</li><li>Live page, scoreboards, OBS</li><li>Your own logo</li></ul><a class="bt cap" href="admin.html?plan=event-10">Get started</a></div>
+        <div class="plan"><span class="cap">Monthly</span><h3 class="h3">Club</h3><div class="price">₹1,499<small>/month</small></div><div class="save cap"></div>
+          <ul><li>Unlimited events</li><li>Up to 6 tables</li><li>Live page, scoreboards, OBS</li><li class="no">Your own logo</li></ul><a class="bt o cap" href="admin.html?plan=club-1m">Get started</a></div>
+        <div class="plan"><span class="cap">6 months</span><h3 class="h3">Club Season</h3><div class="price">₹7,499</div><div class="save cap">About 17% less than monthly</div>
+          <ul><li>Unlimited events</li><li>Up to 6 tables</li><li>Live page, scoreboards, OBS</li><li class="no">Your own logo</li></ul><a class="bt o cap" href="admin.html?plan=club-6m">Get started</a></div>
+        <div class="plan"><span class="cap">Yearly</span><h3 class="h3">Pro</h3><div class="price">₹14,999</div><div class="save cap">For associations</div>
+          <ul><li>Unlimited events</li><li>Unlimited tables</li><li>Live page, scoreboards, OBS</li><li>Your own logo</li></ul><a class="bt k cap" href="admin.html?plan=pro-12m">Get started</a></div>
+      </div>
+      <p class="fine">Prices in Indian rupees. When a plan ends, your results and public pages stay online; scoring and new events pause until you renew.</p>
+    </section>
+
+    <section id="faq" class="pad">
+      <div class="shead"><div><span class="cap">Help</span><h2 class="h2">Questions</h2></div></div>
+      <div class="faq">
+        <div>
+          <details><summary>Do referees need an account or an app?</summary><p>No. Each table has a QR code and a 4-digit PIN. The referee scans it with any phone, types the PIN and starts scoring in the browser.</p></details>
+          <details><summary>Does it work with my YouTube stream?</summary><p>Yes. Add Ballr's overlay to OBS as a browser source. The score, breaks and winner screens update live from the referee's phone.</p></details>
+          <details><summary>What do I need at the venue?</summary><p>An internet connection, a laptop for the control room, one phone per table for the referee, and any TV or monitor you want to use as a scoreboard.</p></details>
+        </div>
+        <div>
+          <details><summary>Can I show my own logo?</summary><p>Yes, on Event Pass Plus and Pro. Every screen also carries a small "Powered by Ballr" mark.</p></details>
+          <details><summary>What happens when my plan ends?</summary><p>Nothing disappears. Results, brackets and player pages stay online. Scoring, new events and overlays pause until you renew.</p></details>
+          <details><summary>Can I import a draw I've already made?</summary><p>Yes. Import your draw, or build it in the tournament manager and edit names, tables and times in one place.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <div class="band">
+      <span class="cap">Running a tournament soon?</span>
+      <h2 class="H">Set it up today.<br>Go live tomorrow.</h2>
+      <p>Your draw, referees, scoreboards and stream, ready in an afternoon.</p>
+      <div class="cta cap"><a class="bt w" href="#pricing">See plans</a><a class="bt k" href="admin.html">Log in</a></div>
+    </div>
+  </main>
+
+  <footer class="foot cap">
+    <div><a class="logo" href="#top"><i></i>Ballr</a><p class="tagline" style="text-transform:none;letter-spacing:0;font-weight:500">Tournament, scoring and broadcast software for cue sports.</p></div>
+    <div><h5>Product</h5><a href="#features">Features</a><a href="#show">Live pages</a><a href="#how">How it works</a></div>
+    <div><h5>Sports</h5><a href="#sports">Snooker</a><a href="#sports">Pool &amp; Heyball</a><a href="#sports">Billiards</a></div>
+    <div><h5>Pricing</h5><a href="#pricing">Event passes</a><a href="#pricing">Club plans</a><a href="#pricing">Pro</a></div>
+    <div><h5>Account</h5><a href="admin.html">Log in</a><a href="#faq">Help</a></div>
+  </footer>
+  <div class="legal cap"><span>© 2026 Ballr. All rights reserved.</span><span class="sp"></span><span>Region: India</span></div>
+</div>
+</body>
+</html>
